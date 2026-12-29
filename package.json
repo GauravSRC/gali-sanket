@@ -23,5 +23,36 @@
     "handoff": "node scripts/status.mjs handoff",
     "budget": "node scripts/status.mjs guard",
     "experiment": "tsx experiments/run.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.96.0",
+    "onnxruntime-web": "^1.23.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "@types/node": "22",
+    "typescript": "5.9",
+    "vite": "7",
+    "@vitejs/plugin-react": "5",
+    "vite-plugin-pwa": "latest",
+    "vitest": "4",
+    "@playwright/test": "1.66.1",
+    "@electric-sql/pglite": "latest",
+    "tsx": "latest",
+    "eslint": "9",
+    "typescript-eslint": "8",
+    "fake-indexeddb": "latest",
+    "prettier": "latest"
   }
 }
