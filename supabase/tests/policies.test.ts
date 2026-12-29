@@ -75,6 +75,31 @@ test('real PostgreSQL roles in PGlite with simulated Supabase auth and storage t
   await expect(db.exec(publish)).rejects.toThrow()
   expect(Number(await val('select count(*) from storage.objects'))).toBe(0)
   await as(a)
+  const req = uid()
+  expect(await val("select reserve_call('" + req + "',0,1)")).toBe(true)
+  await db.exec("select release_call('" + req + "',0)")
+  expect(await val("select reserve_call('" + req + "',0,1)")).toBe(false)
+  expect(await val("select reserve_call('" + uid() + "',0,1)")).toBe(false)
+  const plan = {
+    ...report,
+    target: uid(),
+    id: uid(),
+    kind: 'plan',
+    body: { plan: { cost: { total: 56 }, config: { budget: 60 } } },
+  }
+  await submit(plan)
+  await expect(submit({ ...plan, id: uid() })).rejects.toThrow(/conflict/)
+  await expect(
+    submit({
+      ...plan,
+      id: uid(),
+      expected: 1,
+      body: { plan: { cost: { total: 66 }, config: { budget: 60 } } },
+    }),
+  ).rejects.toThrow()
+  await expect(
+    db.exec(publish.replace('trained_evaluated', 'smoke_untrained')),
+  ).rejects.toThrow()
   await db.exec(publish)
   await db.exec('reset role; set role anon')
   expect(await val("select published('" + channel + "')")).toBe(digest)

@@ -191,7 +191,8 @@ function Shell({
       seed: 2026,
     }),
     [adjust, modify] = useState<Record<string, Partial<Task>>>({}),
-    [plans, show] = useState<VisitPlan[]>([])
+    [plans, show] = useState<VisitPlan[]>([]),
+    [solving, busy] = useState(true)
   const { issues, results } = useMemo(
     () => project(db.space, events || []),
     [db, events],
@@ -238,8 +239,15 @@ function Shell({
     const worker = new Worker(new URL('./plan.worker.ts', import.meta.url), {
       type: 'module',
     })
-    worker.onmessage = (e) =>
-      e.data.error ? notify(e.data.error) : show(e.data.plans)
+    busy(true)
+    worker.onmessage = (e) => {
+      if (e.data.error) {
+        notify(e.data.error)
+        return
+      }
+      show(e.data.plans)
+      busy(false)
+    }
     worker.onerror = () =>
       notify('Planner worker unavailable. Reload after reconnecting.')
     worker.postMessage({ graph, tasks, config })
@@ -299,14 +307,15 @@ function Shell({
         save,
         config,
         plans,
+        solving,
         ages,
         tasks,
         update: (x) => {
-          show([])
+          busy(true)
           set({ ...config, ...x })
         },
         edit: (id, x) => {
-          show([])
+          busy(true)
           modify({ ...adjust, [id]: { ...adjust[id], ...x } })
         },
       }}

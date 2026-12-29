@@ -10,8 +10,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { routing, type PlanStop, type VisitPlan } from '@gali/planner'
-import { uid } from '@gali/domain'
-import { grid, graph, zones } from '../../data/demo/grid'
+import { grid, graph, key, zones } from '../../data/demo/grid'
 import { useApp, label, fmt, download } from './state'
 const MapView = lazy(() => import('./Map'))
 export function Home() {
@@ -86,6 +85,7 @@ export function Home() {
 export function Plan({ full = false }: { full?: boolean }) {
   const {
     plans,
+    solving,
     t,
     config: c,
     update,
@@ -238,7 +238,7 @@ export function Plan({ full = false }: { full?: boolean }) {
       </div>
       {full && (
         <details className="panel" style={{ marginBottom: 16 }}>
-          <summary>Separate desk review allowance ? {desk} min</summary>
+          <summary>Separate desk review allowance / {desk} min</summary>
           <label>
             Desk minutes
             <input
@@ -254,7 +254,8 @@ export function Plan({ full = false }: { full?: boolean }) {
           </p>
         </details>
       )}
-      {!valid && (
+      {solving && <small role="status">Recalculating route...</small>}
+      {!solving && !valid && (
         <p role="alert" className="warn">
           {p.violations.join(' · ') || 'Route exceeds shift or is unreachable'}.
           Adjust time or mandatory visits.
@@ -348,10 +349,14 @@ export function Plan({ full = false }: { full?: boolean }) {
               {fmt(p.value)}.{' '}
               {p.excluded.map((x) => (
                 <p key={x.id}>
-                  {label(tasks.find((t) => t.id === x.id)!.node)} · {x.reason}
+                  {label(tasks.find((t) => t.id === x.id)?.node ?? -1)} ·{' '}
+                  {x.reason}
                 </p>
               ))}
-              <button onClick={() => download('plan.json', approved)}>
+              <button
+                disabled={solving}
+                onClick={() => download('plan.json', approved)}
+              >
                 Download plan
               </button>
             </details>
@@ -504,11 +509,19 @@ export function Plan({ full = false }: { full?: boolean }) {
           <button
             className="primary"
             disabled={
-              !valid || !stops.length || !['reviewer', 'owner'].includes(role)
+              solving ||
+              !valid ||
+              !stops.length ||
+              !['reviewer', 'owner'].includes(role)
             }
             onClick={() =>
               save({
-                target: uid(),
+                target: key(
+                  200000000000 +
+                    Number(
+                      new Date().toISOString().slice(0, 10).replaceAll('-', ''),
+                    ),
+                ),
                 kind: 'plan',
                 body: { plan: approved },
                 reason: 'Shift approved',
@@ -522,6 +535,8 @@ export function Plan({ full = false }: { full?: boolean }) {
             Approve plan
           </button>
         ) : (
+          !solving &&
+          valid &&
           stops[0] && (
             <Link className="btn primary" to={'/inspect/' + stops[0].id}>
               Start inspection <ArrowRight />

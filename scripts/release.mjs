@@ -183,6 +183,11 @@ for (const file of fileList) {
 const state = load('BUILD_STATUS.json')
 state.model = registry.status
 state.trainingRequired = !trained
+if (trained)
+  state.unexecuted = state.unexecuted.filter(
+    (x) =>
+      x !== 'Kaggle GPU run' && !(hosted && x === 'trained model publication'),
+  )
 state.browserReceipt = 'data/manifests/runtime-validation.json'
 state.bundle = receipt.bundle
 if (!only) {

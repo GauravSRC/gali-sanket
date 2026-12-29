@@ -33,6 +33,7 @@ export type Context = {
   tasks: Task[]
   ages: (number | null)[]
   plans: VisitPlan[]
+  solving: boolean
   edit: (id: string, changes: Partial<Task>) => void
 }
 export const ctx = createContext<Context>(null!)

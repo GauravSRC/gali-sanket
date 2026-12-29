@@ -42,6 +42,9 @@ test('judge route, offline reload, review and conflict', async ({
 test('typed report, language, keyboard, planner, registry and manual mode', async ({
   page,
 }) => {
+  await page.route('**/models/current.json', (route) =>
+    route.fulfill({ status: 404, body: '' }),
+  )
   for (const route of [
     '/',
     '/demo',
@@ -63,6 +66,12 @@ test('typed report, language, keyboard, planner, registry and manual mode', asyn
       route,
     ).toBe(true)
     if (route === '/plan') {
+      const slider = page.getByRole('slider')
+      await slider.press('ArrowRight')
+      await expect(slider).toBeFocused()
+      await slider.press('ArrowLeft')
+      await expect(slider).toHaveValue('60')
+      await expect(page.getByText('Approve plan')).toBeEnabled()
       await page.getByLabel('Move later').first().press('Enter')
       await expect(page.getByText('Approve plan')).toBeDisabled()
       await page.getByLabel('Move later').first().press('Enter')

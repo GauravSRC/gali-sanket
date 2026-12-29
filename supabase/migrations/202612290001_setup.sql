@@ -82,6 +82,10 @@ begin
  b:=jsonb_build_object('status',s);
  else raise exception 'denied invalid action';end if;
  insert into public.records values(w,t,who,1,s) on conflict(space,id) do update set state=excluded.state,rev=public.records.rev+1;
+ if k in ('report','inspection') then
+   b:=b||jsonb_build_object('photoHash',a#>'{body,photoHash}','visible',a#>'{body,visible}','qualityOverride',a#>'{body,qualityOverride}','suggestions',a#>'{body,suggestions}');
+ end if;
+ if k='report' then b:=b||jsonb_build_object('duration',a#>'{body,duration}','landmark',a#>'{body,landmark}'); end if;
  result:=a||jsonb_build_object('body',b,'source','server','revision',coalesce(prev.rev,0)+1,'server',to_char(clock_timestamp() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'media',media);
  insert into public.activities(space,id,target,actor,payload) values(w,op,t,who,result);
  return result;

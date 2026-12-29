@@ -26,6 +26,14 @@ export async function connect(db: Store, x: Identity) {
   const c = await cloud()
   if ((await c.auth.getUser()).data.user?.id !== x.id)
     throw Error('Sign in again')
+  const { data: membership, error: accessError } = await c
+    .from('memberships')
+    .select('role')
+    .eq('space', x.space)
+    .eq('member', x.id)
+    .single()
+  if (accessError || membership?.role !== x.role)
+    throw Error('Workspace access changed. Sign in again.')
   await db.sync(async ({ event: a, path }, blob) => {
     if (path) {
       if (!blob) throw Error('Missing local derivative')

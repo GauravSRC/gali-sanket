@@ -1,17 +1,38 @@
 import Dexie, { type Table } from 'dexie'
 import {
   event,
+  issue,
+  outcome,
+  status,
   type Operation,
   type Activity,
   type Issue,
   type EvidenceAsset,
   type Observation,
 } from '@gali/domain'
-import { demo, seeds } from '../../data/demo/grid'
+import { demo, seeds, grid } from '../../data/demo/grid'
+// Some WebKit storage backends reject Blob/File values in IndexedDB.
+// Read bytes before starting a Dexie transaction so asynchronous file IO
+// cannot close the transaction between the evidence write and event append.
+type StoredMedia = {
+  id: string
+  hash: string
+  original: ArrayBuffer
+  derivative: ArrayBuffer
+  type: string
+  qualityOverride?: string
+}
 export class Store extends Dexie {
   log!: Table<Activity, string>
   queue!: Table<Operation, string>
-  files!: Table<EvidenceAsset, string>
+  files!: Table<StoredMedia | EvidenceAsset, string>
+  async media(id: string) {
+    const file = await this.files.get(id)
+    if (!file) return
+    return file.derivative instanceof Blob
+      ? file.derivative
+      : new Blob([file.derivative], { type: 'image/jpeg' })
+  }
   drafts!: Table<{ id: string; value: string }, string>
   constructor(
     public space = demo,
@@ -35,6 +56,14 @@ export class Store extends Dexie {
     const a = event.parse(input)
     if (a.workspace !== this.space || a.actor !== this.actor)
       throw Error('Wrong workspace or account')
+    const stored = asset
+      ? {
+          ...asset,
+          original: await asset.original.arrayBuffer(),
+          derivative: await asset.derivative.arrayBuffer(),
+          type: asset.original.type,
+        }
+      : undefined
     return this.transaction(
       'rw',
       this.queue,
@@ -42,7 +71,7 @@ export class Store extends Dexie {
       this.files,
       async () => {
         if ((await this.queue.get(a.id)) || (await this.log.get(a.id))) return
-        if (asset) await this.files.put(asset)
+        if (stored) await this.files.put(stored)
         if (this.space === demo) {
           const history = await this.log
             .where('target')
@@ -76,9 +105,7 @@ export class Store extends Dexie {
       .toArray()) {
       await this.queue.update(op.id, { state: 'sending' })
       try {
-        const ack = event.parse(
-          await send(op, (await this.files.get(op.id))?.derivative),
-        )
+        const ack = event.parse(await send(op, await this.media(op.id)))
         if (ack.id !== op.id || ack.workspace !== this.space || !ack.server)
           throw Error('Missing server receipt')
         await this.transaction('rw', this.log, this.queue, async () => {
@@ -107,12 +134,31 @@ export function project(space: string, events: Activity[]) {
   const results: Observation[] = []
   for (const e of [...events].sort((a, b) => a.revision - b.revision)) {
     if (e.workspace !== space) continue
-    if (e.body.issue) issues.push(e.body.issue as Issue)
-    if (e.body.result) results.push(e.body.result as Observation)
+    if (e.kind === 'report') {
+      const item = issue.safeParse(e.body.issue)
+      if (
+        item.success &&
+        item.data.workspace === space &&
+        item.data.id === e.target &&
+        grid.some((g) => g.id === item.data.segment)
+      )
+        issues.push(item.data)
+    }
+    if (e.kind === 'inspection') {
+      const item = outcome.safeParse(e.body.result)
+      if (
+        item.success &&
+        item.data.workspace === space &&
+        item.data.issue === e.target &&
+        grid.some((g) => g.id === item.data.segment)
+      )
+        results.push(item.data)
+    }
     const i = issues.find((i) => i.id === e.target)
     if (i) {
       i.revision = e.revision
-      if (e.body.status) i.status = e.body.status as Issue['status']
+      if (status.safeParse(e.body.status).success)
+        i.status = e.body.status as Issue['status']
       if (e.kind === 'link') i.duplicate = e.body.parent as string | null
     }
   }

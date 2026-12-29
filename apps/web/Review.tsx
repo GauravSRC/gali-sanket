@@ -16,9 +16,9 @@ function Media({ item }: { item: Activity }) {
     [url, set] = useState('')
   useEffect(() => {
     let blob = ''
-    db.files.get(item.id).then((f) => {
+    db.media(item.id).then((f) => {
       if (f) {
-        blob = URL.createObjectURL(f.derivative)
+        blob = URL.createObjectURL(f)
         set(blob)
       }
     })

@@ -70,7 +70,9 @@ async function load(
     headers: hosted
       ? {
           apikey: key,
-          ...(auth ? { Authorization: 'Bearer ' + auth.access_token } : {}),
+          ...(auth || key.startsWith('eyJ')
+            ? { Authorization: 'Bearer ' + (auth?.access_token ?? key) }
+            : {}),
         }
       : {},
   })
@@ -153,6 +155,7 @@ function useModel() {
       .catch(() => info('Channel unavailable · manual mode'))
   }, [])
   async function run(file?: Blob, zip?: File, override?: string, c?: string) {
+    ctrl.current?.abort()
     const ac = new AbortController()
     ctrl.current = ac
     info('Reading bundle…')
@@ -164,6 +167,10 @@ function useModel() {
         : await load(override || active!, info, ac.signal, c)
       info('Checking files and running WASM canaries…')
       const result = await check(bytes, file, ac.signal)
+      if (!zip && !override && (await pointer()) !== result.receipt.bundle) {
+        set(await pointer())
+        throw Error('Model channel changed. Verify the new version.')
+      }
       if (!zip && result.receipt.status !== 'trained_evaluated')
         throw Error('Untrained channel rejected')
       await db.table('receipts').put(result.receipt)
@@ -173,7 +180,7 @@ function useModel() {
     } catch (e) {
       info(String(e))
     } finally {
-      ctrl.current = null
+      if (ctrl.current === ac) ctrl.current = null
     }
   }
   return {
