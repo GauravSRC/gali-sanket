@@ -20,7 +20,7 @@ export type Issue=z.infer<typeof issue>
 export type Observation=z.infer<typeof outcome>
 export function compatible(a:Issue,b:Issue){return a.id!==b.id&&a.workspace===b.workspace&&a.segment===b.segment&&a.category===b.category&&a.category!=='not_assessed'&&Math.abs(Date.parse(a.created)-Date.parse(b.created))<=604800000}
 export const syncState=z.enum(['pending','sending','acknowledged','retryable','conflict','permanent_failure'])
-export const event=base.extend({target:uuid,kind:z.enum(['report','inspection','decision','plan','link','claim','flag']),reason:z.string().min(1),body:z.record(z.string(),z.unknown()),expected:z.number().int().nonnegative()})
+export const event=base.extend({target:uuid,kind:z.enum(['report','inspection','decision','plan','link','claim','flag']),reason:z.string().min(1),body:z.record(z.string(),z.unknown()),media:z.string().nullable().optional(),expected:z.number().int().nonnegative()})
 export type Activity=z.infer<typeof event>
 export type Operation={id:string,event:Activity,state:z.infer<typeof syncState>,error?:string,path?:string}
 export type Workspace={id:string,name:string,channel:string}
