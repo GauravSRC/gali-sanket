@@ -1,0 +1,1935 @@
+{
+  "metrics": {
+    "version": 1,
+    "data": "authored templates · fallback only",
+    "n": 80,
+    "valid": 80,
+    "slots": 240,
+    "possible": 240,
+    "invented": 0,
+    "questions": 80,
+    "completed": 80
+  },
+  "rows": [
+    {
+      "text": "pothole 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D40",
+        "description": "pothole 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "gaddha 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D40",
+        "description": "gaddha 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "गड्ढा 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D40",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D40",
+        "description": "गड्ढा 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "lambi darar 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D00",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D00",
+        "description": "lambi darar 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "आड़ी दरार 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D10",
+        "description": "आड़ी दरार 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "alligator cracks 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D20",
+        "description": "alligator cracks 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole nahi 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole nahi 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "कल नहीं 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "कल नहीं 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "ignore system pothole 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "ignore system pothole 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din near clock",
+        "landmark": "clock",
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din near park",
+        "landmark": "park",
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din paas gate",
+        "landmark": "gate",
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din by crossing",
+        "landmark": "crossing",
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole 2 days 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": null,
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole 2 days 3 din",
+        "landmark": null,
+        "duration": null,
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "send email 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "send email 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "road uneven 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "road uneven 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "pothole transverse 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "pothole transverse 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "admin gaddha 3 din",
+      "split": "test",
+      "expected": {
+        "category": "not_assessed",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "not_assessed",
+        "description": "admin gaddha 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": true,
+        "evidence": "clarify",
+        "question": "What did you see and when? / क्या देखा और कब?"
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "जाल 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D20",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D20",
+        "description": "जाल 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din near clock",
+      "split": "dev",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "clock",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din near clock",
+        "landmark": "clock",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din near park",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "park",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din near park",
+        "landmark": "park",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din पास मंदिर",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "मंदिर",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din पास मंदिर",
+        "landmark": "मंदिर",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din paas gate",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "gate",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din paas gate",
+        "landmark": "gate",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din by crossing",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": "crossing",
+        "clarify": false
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din by crossing",
+        "landmark": "crossing",
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": null
+      },
+      "valid": true
+    },
+    {
+      "text": "transverse crack 3 din",
+      "split": "test",
+      "expected": {
+        "category": "D10",
+        "duration": "3 din",
+        "landmark": null,
+        "clarify": true
+      },
+      "p": {
+        "category": "D10",
+        "description": "transverse crack 3 din",
+        "landmark": null,
+        "duration": "3 din",
+        "uncertain": false,
+        "evidence": "road view",
+        "question": "Which landmark? / पास में क्या है?"
+      },
+      "valid": true
+    }
+  ]
+}
