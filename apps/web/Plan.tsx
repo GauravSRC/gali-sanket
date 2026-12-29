@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -13,7 +13,7 @@ import { routing, type PlanStop, type VisitPlan } from '@gali/planner'
 import { covers } from '@gali/domain'
 import { grid, graph, key, zones } from '../../data/demo/grid'
 import { useApp, label, fmt, download } from './state'
-const MapView = lazy(() => import('./Map'))
+import MapView from './Map'
 export function Home() {
   const { plans, t, tasks } = useApp(),
     p = plans[6]
@@ -48,9 +48,9 @@ export function Home() {
             </strong>
             <span className="pill">{p?.config.budget} min</span>
           </div>
-          <Suspense fallback={<div className="loading" />}>
-            <MapView path={p?.path} tasks={tasks} stops={p?.stops} home />
-          </Suspense>
+
+          <MapView path={p?.path} tasks={tasks} stops={p?.stops} home />
+
           <div className="row spread">
             <b>{p?.stops.length} planned visits</b>
             <span>
@@ -108,6 +108,15 @@ export function Plan({ full = false }: { full?: boolean }) {
   const p = plans[index],
     other = plans[index === 0 ? 6 : 0],
     noReserve = plans[7]
+  if (!p && !solving)
+    return (
+      <p role="alert">
+        {t(
+          'Route unavailable. Reload to try again.',
+          'मार्ग उपलब्ध नहीं है। फिर से लोड करें।',
+        )}
+      </p>
+    )
   if (!p)
     return (
       <div className="loading" role="status">
@@ -272,15 +281,15 @@ export function Plan({ full = false }: { full?: boolean }) {
               </b>
               <span className="pill">{gap} gaps outside route</span>
             </div>
-            <Suspense fallback={<div className="loading" />}>
-              <MapView
-                path={path}
-                stops={stops}
-                tasks={tasks}
-                selected={node}
-                onPick={select}
-              />
-            </Suspense>
+
+            <MapView
+              path={path}
+              stops={stops}
+              tasks={tasks}
+              selected={node}
+              onPick={select}
+            />
+
             <div className="row spread">
               <span>
                 <b>{label(node)}</b> ·{' '}

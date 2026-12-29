@@ -121,3 +121,60 @@ test('required visits, queue gaps, reserve, endpoint and dark theme', async ({
   await page.reload()
   await expect(page.locator('body')).toHaveClass(/dark/)
 })
+
+test.describe('interrupted first visit', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('the same route remains available when a planner worker fails or stalls', async ({
+    page,
+  }) => {
+    await page.goto('/plan')
+    const gaps = page.getByRole('button', { name: /Gaps [0-9]/ })
+    const expected = await gaps.innerText()
+    const route = await page
+      .getByText(/travel \(/)
+      .first()
+      .innerText()
+    await page.addInitScript(() => {
+      const original = window.Worker
+      window.Worker = class extends original {
+        constructor(url: string | URL, options?: WorkerOptions) {
+          if (String(url).includes('plan.worker')) {
+            if (location.search.includes('fail'))
+              throw new Error('Worker unavailable')
+            super(
+              URL.createObjectURL(
+                new Blob(['self.onmessage = () => {}'], {
+                  type: 'text/javascript',
+                }),
+              ),
+            )
+          } else super(url, options)
+        }
+      }
+    })
+    for (const mode of ['fail', 'stall']) {
+      await page.goto('/plan?' + mode)
+      await expect(gaps).toHaveText(expected)
+      await expect(page.getByText(/travel \(/).first()).toHaveText(route)
+      await expect(page.getByText('Approve plan')).toBeEnabled()
+    }
+  })
+  test('reload the same deep link after an interrupted script download', async ({
+    page,
+  }) => {
+    await page.route(
+      '**/assets/index-*.js',
+      (route) => route.abort('connectionfailed'),
+      { times: 1 },
+    )
+    await page.goto('/plan')
+    const retry = page.getByRole('link', { name: 'reload this page' })
+    await expect(retry).toBeVisible()
+    await retry.press('Enter')
+    await expect(page).toHaveURL(/\/plan$/)
+    await expect(
+      page.getByRole('heading', { name: 'Plan a shift' }),
+    ).toBeVisible()
+    await expect(retry).toHaveCount(0)
+  })
+})

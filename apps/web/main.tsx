@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useMemo, lazy, Suspense } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import {
   BrowserRouter,
   Routes,
@@ -37,10 +37,11 @@ import { agesFor, candidates, ctx, useApp, download } from './state'
 import { Plan, Home, Coverage } from './Plan'
 import './style.css'
 import { type Identity, connect } from './cloud'
-const Field = lazy(() => import('./Field')),
-  Workspace = lazy(() => import('./Workspace')),
-  Evidence = lazy(() => import('./Evidence')),
-  Center = lazy(() => import('./Center'))
+import Field from './Field'
+import { comparePlans } from './compare'
+import Workspace from './Workspace'
+import Evidence from './Evidence'
+import Center, { clearModelCache } from './Center'
 const links = [
   ['/demo', 'Inspection desk', 'निरीक्षण', Map],
   ['/plan', 'Shift planner', 'योजना', Way],
@@ -133,7 +134,7 @@ function SettingsPage() {
         <button
           onClick={async () => {
             try {
-              await (await import('./Center')).clearModelCache()
+              await clearModelCache()
               notify('Model cache cleared')
             } catch {
               notify('Model cache unavailable in this browser')
@@ -208,6 +209,25 @@ function Shell({
     )
   const { pathname } = useLocation()
   const t = (en: string, h: string) => (hi ? h : en)
+  useEffect(() => {
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      let active = true
+      async function register() {
+        try {
+          await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        } catch {
+          if (active)
+            notify(
+              'Offline startup unavailable. Reconnect and reload before going offline.',
+            )
+        }
+      }
+      void register()
+      return () => {
+        active = false
+      }
+    }
+  }, [])
   const sync = async () => {
     if (!identity) {
       notify('Local demo · no cloud connection')
@@ -240,22 +260,51 @@ function Shell({
   }, [db])
   useEffect(() => {
     if (!events) return
-    const worker = new Worker(new URL('./plan.worker.ts', import.meta.url), {
-      type: 'module',
-    })
     busy(true)
-    worker.onmessage = (e) => {
-      if (e.data.error) {
-        notify(e.data.error)
-        return
-      }
-      show(e.data.plans)
-      busy(false)
+    let worker: Worker | undefined
+    let active = true
+    const stop = () => {
+      active = false
+      clearTimeout(timer)
+      worker?.terminate()
     }
-    worker.onerror = () =>
-      notify('Planner worker unavailable. Reload after reconnecting.')
-    worker.postMessage({ graph, tasks, config })
-    return () => worker.terminate()
+    // This small graph also fits on the page if the worker script cannot load.
+    const fallback = () => {
+      if (!active) return
+      stop()
+      try {
+        show(comparePlans(graph, tasks, config))
+      } catch {
+        show([])
+        notify(
+          'Unable to calculate a route. Check the shift settings and try again.',
+        )
+      } finally {
+        busy(false)
+      }
+    }
+    const timer = window.setTimeout(fallback, 4000)
+    try {
+      worker = new Worker(new URL('./plan.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+      worker.onmessage = (e) => {
+        if (!active) return
+        if (e.data.error) return fallback()
+        stop()
+        show(e.data.plans)
+        busy(false)
+      }
+      worker.onmessageerror = fallback
+      worker.onerror = (e) => {
+        e.preventDefault()
+        fallback()
+      }
+      worker.postMessage({ graph, tasks, config })
+    } catch {
+      fallback()
+    }
+    return stop
   }, [tasks, config, events])
   useEffect(() => {
     if (toast) {
@@ -365,34 +414,32 @@ function Shell({
           ))}
         </nav>
         <main tabIndex={-1}>
-          <Suspense fallback={<div className="loading">Loading…</div>}>
-            {events && queue ? (
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/demo" element={<Plan />} />
-                <Route path="/plan" element={<Plan full />} />
-                <Route path="/coverage" element={<Coverage />} />
-                {['/report', '/inspect/:id', '/review/:id'].map((path) => (
-                  <Route
-                    key={path}
-                    path={path}
-                    element={<Field key={pathname} />}
-                  />
-                ))}
-                <Route path="/records" element={<Records />} />
-                <Route path="/settings" element={<SettingsPage />} />
+          {events && queue ? (
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/demo" element={<Plan />} />
+              <Route path="/plan" element={<Plan full />} />
+              <Route path="/coverage" element={<Coverage />} />
+              {['/report', '/inspect/:id', '/review/:id'].map((path) => (
                 <Route
-                  path="/workspace"
-                  element={<Workspace identity={identity} change={change} />}
+                  key={path}
+                  path={path}
+                  element={<Field key={pathname} />}
                 />
-                <Route path="/evidence" element={<Evidence />} />
-                <Route path="/model-center" element={<Center />} />
-                <Route path="*" element={<Link to="/">Return home</Link>} />
-              </Routes>
-            ) : (
-              <p>Opening local records…</p>
-            )}
-          </Suspense>
+              ))}
+              <Route path="/records" element={<Records />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route
+                path="/workspace"
+                element={<Workspace identity={identity} change={change} />}
+              />
+              <Route path="/evidence" element={<Evidence />} />
+              <Route path="/model-center" element={<Center />} />
+              <Route path="*" element={<Link to="/">Return home</Link>} />
+            </Routes>
+          ) : (
+            <p>Opening local records…</p>
+          )}
         </main>
         {toast && (
           <div role="status" className="toast" onClick={() => notify('')}>
