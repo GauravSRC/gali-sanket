@@ -1,67 +1,71 @@
 1
-00:00:00,330 --> 00:00:09,014
+00:00:00,442 --> 00:00:09,013
 One supervisor has a single crew. Which streets should they inspect before the shift ends?
 
 2
-00:00:09,014 --> 00:00:18,005
+00:00:09,013 --> 00:00:18,013
 Six illustrative zones. Reports cluster near the market. Amber points have old or missing observations.
 
 3
-00:00:18,005 --> 00:00:26,002
-Repeated reports describe one concern. A quiet street can still need a visit.
+00:00:18,013 --> 00:00:23,013
+At 80 minutes the crew can visit more checkpoints. The planner recalculates the return trip.
 
 4
-00:00:26,002 --> 00:00:35,015
-Complaint first spends this same hour on known concerns. Both routes include time to return.
+00:00:23,013 --> 00:00:28,008
+Back to 60 minutes. Repeated reports can describe one concern.
 
 5
-00:00:35,015 --> 00:00:45,014
-Now reserve 20% of the remaining shift for exploration. Travel and visit times count against the budget.
+00:00:28,008 --> 00:00:35,006
+Complaint first spends this same hour on known concerns. Both routes include time to return.
 
 6
-00:00:45,014 --> 00:00:54,014
-A feasible insertion can exceed the target. The comparison names which visits give up their places.
+00:00:35,006 --> 00:00:45,014
+Now reserve 20% of the remaining shift for exploration. Travel and visit times count against the budget.
 
 7
-00:00:54,014 --> 00:01:04,009
-A repair was claimed at Station Road. The crew needs a fresh, independent look at that checkpoint.
+00:00:45,014 --> 00:00:54,001
+A feasible insertion can exceed the target. The comparison names which visits give up their places.
 
 8
-00:01:04,009 --> 00:01:14,001
-The browser is now offline. Record the visible area and what was actually observed.
+00:00:54,001 --> 00:01:04,005
+A repair was claimed at Station Road. The crew needs a fresh, independent look at that checkpoint.
 
 9
-00:01:14,001 --> 00:01:23,019
-The observation is saved to this browser. No cloud receipt is claimed.
+00:01:04,005 --> 00:01:14,009
+The browser is now offline. Record the visible area and what was actually observed.
 
 10
-00:01:23,019 --> 00:01:32,014
-Reloading offline restores the record from IndexedDB, including its scope and device time.
+00:01:14,009 --> 00:01:23,023
+The observation is saved to this browser. No cloud receipt is claimed.
 
 11
-00:01:32,014 --> 00:01:41,013
-Connectivity is back. This local rehearsal shows how a stale closure is blocked.
+00:01:23,023 --> 00:01:32,007
+Reloading offline restores the record from IndexedDB, including its scope and device time.
 
 12
-00:01:41,013 --> 00:01:51,012
-Keep the latest observation. A human reviewer gives a reason before requesting follow-up.
+00:01:32,007 --> 00:01:41,009
+Connectivity is back. This local rehearsal shows how a stale closure is blocked.
 
 13
-00:01:51,012 --> 00:02:01,004
-Manual mode is active. There is no trained detector installed and no invented prediction.
+00:01:41,009 --> 00:01:51,001
+Keep the latest observation. A human reviewer gives a reason before requesting follow-up.
 
 14
-00:02:01,004 --> 00:02:12,008
-Measured in simulation. The default reserve found fewer defects per shift than complaint first.
+00:01:51,001 --> 00:02:01,001
+The browser checks the trained model. It missed every D10 test crack. Manual review is essential.
 
 15
-00:02:12,008 --> 00:02:22,003
-Recent coverage rose. The supervisor can inspect the tradeoff across budgets and scenario families.
+00:02:01,001 --> 00:02:12,012
+Measured in simulation. The default reserve found fewer defects per shift than complaint first.
 
 16
-00:02:22,003 --> 00:02:32,009
-The outcome is an action request with a reason and history. It cannot certify a repair or physical safety.
+00:02:12,012 --> 00:02:22,005
+Recent coverage rose. The supervisor can inspect the tradeoff across budgets and scenario families.
 
 17
-00:02:32,009 --> 00:02:43,000
-GaliSanket by Gaurav Singh, team outlier. Next step: a consenting pilot. github.com/GauravSRC/gali-sanket
+00:02:22,005 --> 00:02:32,013
+The outcome is an action request with a reason and history. It cannot certify a repair or physical safety.
+
+18
+00:02:32,013 --> 00:02:43,000
+GaliSanket by Gaurav Singh, team outlier. We propose a small pilot. github.com/GauravSRC/gali-sanket

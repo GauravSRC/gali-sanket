@@ -15,5 +15,23 @@ See [browser receipt](../data/manifests/runtime-validation.json) and [result reg
 ## Current release
 
 <!-- model-status -->
-The completed training run has a separate browser release gate.
+**India holdout · 677 images · AP50 15.25% · mAP@50:95 5.33%. D10 AP50 0.00%.**
+
+The grouped RDD2022 test contains 631 groups. At the class cutoffs, 113 of 368 negative images triggered a false alarm. A human must check every suggestion.
+
+Training source `9fdd8264eb70f908b5abc0618124d6712469953a` · best validation epoch 10 of 14 completed. Browser parity matched 300/300 native boxes. This checks implementation consistency only.
+
+| Label | Test boxes | Selected predictions | AP50 | Raw cutoff | Presence fit |
+|---|---:|---:|---:|---:|---|
+| D00 | 149 | 117 | 8.80% | 0.2975 | Yes |
+| D10 | 8 | 0 | 0.00% | 0.5000 | No |
+| D20 | 199 | 196 | 43.92% | 0.3609 | Yes |
+| D40 | 253 | 277 | 8.28% | 0.2076 | Yes |
+
+
+WASM · 1 thread · startup 399.9 ms · first inference 94.3 ms · 5 warm inferences, median 76.0 ms and p95 80.2 ms. Desktop Chromium canary only.
+
+ZIP `e8981921be74b3f15adb6b3b5d14b63fd536f90559e6fd612b6b04d6910263d4`
+
+ONNX `83135229fd7bde76a3105b799f3a374311d4d22ff0715cc96255dc927422ac5f`
 <!-- /model-status -->

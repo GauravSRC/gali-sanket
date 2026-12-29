@@ -38,7 +38,13 @@ These are synthetic results across nine scenarios, three shift budgets and 30 pa
 ## Experimental visual suggestions
 
 <!-- model-status -->
-The Kaggle run is complete. The release command records its browser checks and measurements here after validation.
+**India holdout · 677 images · AP50 15.25% · mAP@50:95 5.33%. D10 AP50 0.00%.**
+
+The grouped RDD2022 test contains 631 groups. At the class cutoffs, 113 of 368 negative images triggered a false alarm. A human must check every suggestion.
+
+Training source `9fdd8264eb70f908b5abc0618124d6712469953a` · best validation epoch 10 of 14 completed. Browser parity matched 300/300 native boxes. This checks implementation consistency only.
+
+[Watch the silent captioned walkthrough](submission/GaliSanket.mp4) · [Browser evidence](https://gali-sanket.vercel.app/evidence)
 <!-- /model-status -->
 
 SSDLite suggests longitudinal cracks (D00), transverse cracks (D10), alligator cracking (D20) and potholes (D40). D10 had only three positive calibration images and eight test instances. Its available evaluation showed no useful detection. Fine cracks and potholes can be missed. Raw box scores are ranking signals. An empty result cannot establish road safety. No town-level field performance or engineering certification is claimed.

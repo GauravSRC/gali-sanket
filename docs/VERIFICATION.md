@@ -3,7 +3,17 @@
 ## Trained browser release
 
 <!-- model-status -->
-See the separately recorded browser receipt.
+**India holdout · 677 images · AP50 15.25% · mAP@50:95 5.33%. D10 AP50 0.00%.**
+
+The grouped RDD2022 test contains 631 groups. At the class cutoffs, 113 of 368 negative images triggered a false alarm. A human must check every suggestion.
+
+Training source `9fdd8264eb70f908b5abc0618124d6712469953a` · best validation epoch 10 of 14 completed. Browser parity matched 300/300 native boxes. This checks implementation consistency only.
+
+WASM · 1 thread · startup 399.9 ms · first inference 94.3 ms · 5 warm inferences, median 76.0 ms and p95 80.2 ms. Desktop Chromium canary only.
+
+ZIP `e8981921be74b3f15adb6b3b5d14b63fd536f90559e6fd612b6b04d6910263d4`
+
+ONNX `83135229fd7bde76a3105b799f3a374311d4d22ff0715cc96255dc927422ac5f`
 <!-- /model-status -->
 
 The [receipt](../data/manifests/runtime-validation.json) records the digest, browser, provider, timings and maximum absolute errors. The [registry](../data/manifests/model-result.json) preserves the Kaggle history, per-class metrics and calibration. The application source is the parent revision used to render the release. The packaging commit contains the verified ZIP and generated files. These are separate from the immutable training revision.

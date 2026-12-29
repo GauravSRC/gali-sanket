@@ -1,21 +1,21 @@
 {
   "passed": true,
-  "bundle": "1a3f91b5fca8d549235f83c2dd2593abfa5beca785af702bcb555c543687119a",
-  "hash": "a9d1eea3d466b03ea80aece409bfe4e29f94532cae6f03fedbd199232eecc6d9",
-  "status": "smoke_untrained",
+  "bundle": "e8981921be74b3f15adb6b3b5d14b63fd536f90559e6fd612b6b04d6910263d4",
+  "hash": "83135229fd7bde76a3105b799f3a374311d4d22ff0715cc96255dc927422ac5f",
+  "status": "trained_evaluated",
   "runtime": "1.23.2/v1",
   "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
-  "at": "2026-12-29T09:01:47.315Z",
+  "at": "2026-12-29T11:00:24.811Z",
   "provider": "WASM · 1 thread",
-  "init": 248.90000009536743,
-  "cold": 73.5,
+  "init": 399.89999985694885,
+  "cold": 94.29999995231628,
   "runs": 5,
-  "p50": 45.5,
-  "p95": 47.60000014305115,
-  "pixelError": 0.0000013709068298339844,
+  "p50": 76,
+  "p95": 80.20000004768372,
+  "pixelError": 0.0000013113021850585938,
   "errors": [
-    0.000029802322387695312,
-    0.000011324882507324219
+    0.00005698204040527344,
+    0.000022411346435546875
   ],
   "post": {
     "matches": 300,

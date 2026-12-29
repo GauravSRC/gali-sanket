@@ -4,9 +4,11 @@
 
 00:09 — Six illustrative zones. Reports cluster near the market. Amber points have old or missing observations.
 
-00:18 — Repeated reports describe one concern. A quiet street can still need a visit.
+00:18 — At 80 minutes the crew can visit more checkpoints. The planner recalculates the return trip.
 
-00:26 — Complaint first spends this same hour on known concerns. Both routes include time to return.
+00:23 — Back to 60 minutes. Repeated reports can describe one concern.
+
+00:28 — Complaint first spends this same hour on known concerns. Both routes include time to return.
 
 00:35 — Now reserve 20% of the remaining shift for exploration. Travel and visit times count against the budget.
 
@@ -24,7 +26,7 @@
 
 01:41 — Keep the latest observation. A human reviewer gives a reason before requesting follow-up.
 
-01:51 — Manual mode is active. There is no trained detector installed and no invented prediction.
+01:51 — The browser checks the trained model. It missed every D10 test crack. Manual review is essential.
 
 02:01 — Measured in simulation. The default reserve found fewer defects per shift than complaint first.
 
@@ -32,4 +34,4 @@
 
 02:22 — The outcome is an action request with a reason and history. It cannot certify a repair or physical safety.
 
-02:32 — GaliSanket by Gaurav Singh, team outlier. Next step: a consenting pilot. github.com/GauravSRC/gali-sanket
+02:32 — GaliSanket by Gaurav Singh, team outlier. We propose a small pilot. github.com/GauravSRC/gali-sanket

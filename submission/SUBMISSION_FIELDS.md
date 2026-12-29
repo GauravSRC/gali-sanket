@@ -54,5 +54,5 @@ One crew on a schematic graph. Public data and simulated incidents do not establ
 **Detector status**
 
 <!-- model-status -->
-The completed training run has a separate browser release gate.
+India holdout · 677 images · AP50 15.25% · mAP@50:95 5.33%. D10 AP50 0.00%. 113 of 368 negative images triggered false alarms. All findings require human review.
 <!-- /model-status -->

@@ -14,29 +14,33 @@
     "PGlite real SQL with simulated auth/storage tables",
     "RDD2022 India ingestion",
     "CPU smoke and browser parity",
-    "Vercel anonymous deep links and local fallback"
+    "Vercel anonymous deep links and local fallback",
+    "Kaggle T4 run from supplied notebook and ZIP",
+    "Trained browser WASM parity"
   ],
   "configurationRequired": [
     "Supabase project and membership",
     "Gemini free-key and model verification",
     "optional Vercel GitHub integration"
   ],
-  "trainingRequired": true,
+  "trainingRequired": false,
   "unexecuted": [
-    "Kaggle GPU run",
     "live Gemini",
     "Supabase hosted storage/Auth/RLS",
-    "physical phones",
-    "trained model publication"
+    "physical phones"
   ],
   "deployment": "https://gali-sanket.vercel.app/demo",
-  "model": "smoke_untrained",
+  "model": "trained_evaluated",
   "browserReceipt": "data/manifests/runtime-validation.json",
-  "bundle": "1a3f91b5fca8d549235f83c2dd2593abfa5beca785af702bcb555c543687119a",
+  "bundle": "e8981921be74b3f15adb6b3b5d14b63fd536f90559e6fd612b6b04d6910263d4",
   "submission": {
-    "seconds": 162,
+    "seconds": 161.92000000000002,
     "captions": true,
-    "trained": false,
-    "source": "ad874896deaa7f8899187dd563a4b81929856732"
-  }
+    "trained": true,
+    "source": "3acdf07c66bd4644b30fe96aa5213573476b745c"
+  },
+  "trainingSource": "9fdd8264eb70f908b5abc0618124d6712469953a",
+  "applicationSource": "3acdf07c66bd4644b30fe96aa5213573476b745c",
+  "modelHash": "83135229fd7bde76a3105b799f3a374311d4d22ff0715cc96255dc927422ac5f",
+  "channel": "static"
 }
