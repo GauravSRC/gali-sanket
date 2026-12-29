@@ -1,0 +1,145 @@
+{
+  "source": "ad874896deaa7f8899187dd563a4b81929856732",
+  "model": "a9d1eea3d466b03ea80aece409bfe4e29f94532cae6f03fedbd199232eecc6d9",
+  "receipt": {
+    "passed": true,
+    "bundle": "1a3f91b5fca8d549235f83c2dd2593abfa5beca785af702bcb555c543687119a",
+    "hash": "a9d1eea3d466b03ea80aece409bfe4e29f94532cae6f03fedbd199232eecc6d9",
+    "status": "smoke_untrained",
+    "runtime": "1.23.2/v1",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "at": "2026-12-29T09:01:47.315Z",
+    "provider": "WASM · 1 thread",
+    "init": 248.90000009536743,
+    "cold": 73.5,
+    "runs": 5,
+    "p50": 45.5,
+    "p95": 47.60000014305115,
+    "pixelError": 0.0000013709068298339844,
+    "errors": [
+      0.000029802322387695312,
+      0.000011324882507324219
+    ],
+    "post": {
+      "matches": 300,
+      "native": 300,
+      "browser": 300,
+      "comparable": true
+    }
+  },
+  "registry": {
+    "status": "smoke_untrained",
+    "source": "47ddf07d83d3245ca29e809af00c7510b0b06c0c",
+    "hash": "a9d1eea3d466b03ea80aece409bfe4e29f94532cae6f03fedbd199232eecc6d9",
+    "timestamp": "2026-12-29T09:01:47.315Z",
+    "metrics": null,
+    "denominator": 0,
+    "unit": "image count and AP fractions",
+    "definition": "Internal grouped RDD2022 holdout, AP@[.50:.95] and AP50"
+  },
+  "simulation": "e673193a5e2125042aab98a6d6079b1eeec15a13de75d12956fe485a6912eed5",
+  "seconds": 162,
+  "assets": [
+    {
+      "name": "Abstract.pdf",
+      "bytes": 149214,
+      "sha256": "b1a2f03046c0c558015950bb931f449056bd79c244136acabb255f0e3134dcc1"
+    },
+    {
+      "name": "Abstract.html",
+      "bytes": 6341,
+      "sha256": "7fdf628f7f246584323fe4ef8f80462e0895c96a586ab291a6cbf65c21238166"
+    },
+    {
+      "name": "Pitch.pdf",
+      "bytes": 946543,
+      "sha256": "0bbb29bbfdcf3e1438d6ae642d5f7804d88fb0bcbf353d7c0adfa709c48f3915"
+    },
+    {
+      "name": "Pitch.html",
+      "bytes": 23916,
+      "sha256": "329a98d681234b09d2299857ddfccc0b301130acc25b42b8536d56b1edc66b16"
+    },
+    {
+      "name": "Pitch.pptx",
+      "bytes": 891800,
+      "sha256": "6cc80e27a4a55a891b0761e12e035d3c6aeab24722beec6554c5d50543137aa6"
+    },
+    {
+      "name": "Summary.pdf",
+      "bytes": 425587,
+      "sha256": "428db93b8ee55d5444501e65248e057e5ad9a8e9d9e7ee346843ee63dbcb300e"
+    },
+    {
+      "name": "Summary.html",
+      "bytes": 7729,
+      "sha256": "38b30fc6edfdd384c7ce6f9e037787aa42dfe758c40540840def3c4089eedbb6"
+    },
+    {
+      "name": "Summary.pptx",
+      "bytes": 385225,
+      "sha256": "34996ee2c3730690ca4e93c196a039b5229306e6e1c6c0f9fcbc63767196f16d"
+    },
+    {
+      "name": "demo.srt",
+      "bytes": 2154,
+      "sha256": "58cf862fb120c23c5838afaa76271e6976b781f203506cd7b1ed0fbb8d893de4"
+    },
+    {
+      "name": "GaliSanket.mp4",
+      "bytes": 3774780,
+      "sha256": "de354a13407638b0e53f93453ed4c90f5aa2fc19de7edd6192bf65de44e6110b"
+    },
+    {
+      "name": "SUBMISSION_FIELDS.md",
+      "bytes": 3852,
+      "sha256": "6e888612b9d3b1f9a8d84d63d98d1dbb86cac0ee073ebe8672fdff758c545f24"
+    },
+    {
+      "name": "screenshots/01-home.png",
+      "bytes": 259949,
+      "sha256": "642ba53ecec71106881c09f3c6516d494151939372dfbeeb423254cc305bbfa7"
+    },
+    {
+      "name": "screenshots/02-desk.png",
+      "bytes": 293794,
+      "sha256": "e64181866b4652c73d4c3497446d4873947ed2878c5ff6cb33fa37f25e81dfa8"
+    },
+    {
+      "name": "screenshots/03-complaints.png",
+      "bytes": 302378,
+      "sha256": "6e37f4ed8b70fd39a6682f54c292e260eb9df4844a0f1acd0534ad1c4766b97b"
+    },
+    {
+      "name": "screenshots/04-comparison.png",
+      "bytes": 286734,
+      "sha256": "84ac632a61b0c9fa4e7ad3631cbcb28d0360ef6f52610d5de371269ca75dce8d"
+    },
+    {
+      "name": "screenshots/05-offline.png",
+      "bytes": 100784,
+      "sha256": "1675a1bdfa22ce12a0d14bfa8c5e61aa07dc893a2e718b951fcfdf00a747c652"
+    },
+    {
+      "name": "screenshots/06-restored.png",
+      "bytes": 94886,
+      "sha256": "10b51db2362a09cae018a0d00f074244c37378949318307623e3abad68617f68"
+    },
+    {
+      "name": "screenshots/07-evidence.png",
+      "bytes": 111576,
+      "sha256": "f5eb1e64d958ed692183b02bf9cd912c0f9f10f464e1673b9d1c00c9ed8982df"
+    },
+    {
+      "name": "screenshots/08-coverage-chart.png",
+      "bytes": 113363,
+      "sha256": "ed14ed1e5ca67ef6c0e8cb94fb1e3d26bf95f6560fa98e7b773caef3c7c08aab"
+    },
+    {
+      "name": "screenshots/09-outcome.png",
+      "bytes": 98515,
+      "sha256": "ff4d1abcbb655f82841f662b76633f356f747532358a4910ff0f07776929ccfe"
+    }
+  ],
+  "publication": "isolated development preview"
+}

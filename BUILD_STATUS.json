@@ -29,5 +29,14 @@
     "physical phones",
     "trained model publication"
   ],
-  "deployment": "https://gali-sanket.vercel.app/demo"
+  "deployment": "https://gali-sanket.vercel.app/demo",
+  "model": "smoke_untrained",
+  "browserReceipt": "data/manifests/runtime-validation.json",
+  "bundle": "1a3f91b5fca8d549235f83c2dd2593abfa5beca785af702bcb555c543687119a",
+  "submission": {
+    "seconds": 162,
+    "captions": true,
+    "trained": false,
+    "source": "ad874896deaa7f8899187dd563a4b81929856732"
+  }
 }

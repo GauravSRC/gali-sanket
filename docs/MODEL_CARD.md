@@ -11,3 +11,7 @@ The detector suggests D00 longitudinal, D10 transverse, D20 alligator cracking a
 See [browser receipt](../data/manifests/runtime-validation.json) and [result registry](../data/manifests/model-result.json). Held-out results are available only after a full release. No physical phone timing was measured.
 
 ## Current release
+
+<!-- model-status -->
+Full training is pending. Browser and CPU checks used development weights.
+<!-- /model-status -->

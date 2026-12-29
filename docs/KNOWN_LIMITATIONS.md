@@ -1,0 +1,12 @@
+# Known limitations
+
+- The bounded grid is schematic in both modes. Checkpoint locations, distances and workload estimates are illustrative. Real road import, closure feeds, turn-by-turn navigation and assignment dispatch are outside this build.
+- One crew, positive service times, additive declared values and a bounded heuristic. Large mandatory sets can fail without an impossibility proof. Reordering checks directed cost. The automatic comparison bars remain the original alternatives.
+- The random reserve can consume more than its target in whole insertions. Planned audits do not change observed coverage. Geographic balance does not demonstrate fairness.
+- Public mode is a single-device role rehearsal. A conflict is simulated there. Authenticated mode needs an online sign-in again after reload. Browser storage lacks a separate encryption layer. Defining real boundaries, retention and access review belongs before a pilot.
+- The device session can retain scoped data across workspace switches. Server-side role changes take effect at the next request, but old offline copies must still be removed. Cloud duplicate checking relies on reviewer judgment. No public immutable ledger or independent verification of GPS, identity or capture time.
+- English and Hindi navigation and key form actions are implemented. Some technical labels, diagnostics and secondary copy remain English. Typed Hinglish rules cover a narrow grammar. Speech and camera capabilities vary. The pointer-based crop editor has a remove-photo/manual alternative.
+- No hosted Supabase or Gemini account tests, physical Android or Safari certification, WebGPU performance claim, field accuracy or pilot adoption. WASM is the supported runtime. PGlite tests exercise SQL logic with substitute service tables, not a hosted storage API.
+- FP32 is the only release format. WebGPU, INT8, teacher distillation, automatic face blurring, geometric repair matching and foreign-domain field testing were not validated. Full Kaggle execution and trained weights remain external. The detector cannot certify a repair, estimate severity or infer conditions outside the image.
+- ZIP validation and signed-in ownership are safeguards, not remote attestation. A malicious publisher could falsify metadata. Only use reviewed first-party releases. Future updates to TorchVision or ORT require a new compatibility run.
+- This is a noncommercial event prototype. Public hosting, service limits and event dates can change. See the manual checklist before submission.

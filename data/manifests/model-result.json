@@ -1,0 +1,10 @@
+{
+  "status": "smoke_untrained",
+  "source": "47ddf07d83d3245ca29e809af00c7510b0b06c0c",
+  "hash": "a9d1eea3d466b03ea80aece409bfe4e29f94532cae6f03fedbd199232eecc6d9",
+  "timestamp": "2026-12-29T09:01:47.315Z",
+  "metrics": null,
+  "denominator": 0,
+  "unit": "image count and AP fractions",
+  "definition": "Internal grouped RDD2022 holdout, AP@[.50:.95] and AP50"
+}

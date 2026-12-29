@@ -1,0 +1,11 @@
+# Deployment
+
+[Production inspection desk](https://gali-sanket.vercel.app/demo) · [step-by-step setup](MANUAL_STEPS.md) · [cost assumptions](FREE_TIER.md)
+
+The root build uses Node 22.x, npm ci, npm run build and dist. Vercel handles api/interpret as a Node function. Rewrites target known SPA routes only, keeping model files, service worker and APIs separate. Fingerprinted assets can cache long-term. sw.js and current.json must revalidate. Test deep links and the offline second visit after any deployment. Vercel Project → Deployments can promote a previously verified deployment if necessary. The CLI path works without a GitHub app installation.
+
+No linked Supabase environment is required for the public build. For local integration, run Docker Desktop and `npx supabase init` if config.toml is missing, then `npx supabase start` from the root. Apply the setup via Studio SQL Editor if not applied at first start. Use the local project URL and publishable/anon value only in ignored .env.local. The CLI may display local keys. Do not share the output. Restart Vite after changes. A configured Vercel function needs a separate connected preview or Vercel CLI development session. Never use database admin keys as public values.
+
+The single migration includes tables, RPCs, grants, RLS and storage policies. Synthetic data is separate in data/demo and never auto-inserted in the database. Use `npm test -- supabase/tests` for PGlite regression checks. For new hosted projects do the two-profile checks in MANUAL_STEPS.md. Read [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Storage](https://supabase.com/docs/guides/storage/security/access-control), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output) and [ORT web deployment](https://onnxruntime.ai/docs/tutorials/web/deploy.html) when upgrading.
+
+Hosted model deployment requires owner rights and a configured channel UUID. The public channel exposes a model digest and reviewed ZIP, while private photo paths are unrelated. Hosted changes are independent of Git and code redeployment. Static release bundles under apps/web/public/models are explicitly tracked only after validation. A static rollback means selecting a previous verified deployment or re-importing a prior approved ZIP with one remaining commit. Avoid exhausting the 23-commit cap.

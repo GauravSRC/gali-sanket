@@ -44,3 +44,7 @@ GaliSanket | Which street needs a visit next? | Hack Uttar Pradesh 2026
 Team outlier · Gaurav Singh · IIT (BHU), Varanasi. A silent, captioned walkthrough of shift planning, equal-budget comparisons, an offline inspection and a human review. All map incidents are illustrative. Planner measurements are simulated. The conflict example is a rehearsal. Independent prototype with no government affiliation. Try https://gali-sanket.vercel.app/demo and see https://github.com/GauravSRC/gali-sanket for the code and evidence.
 
 **Detector status**
+
+<!-- model-status -->
+Full training is pending. Browser and CPU checks used development weights.
+<!-- /model-status -->
