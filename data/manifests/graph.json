@@ -1,0 +1,10 @@
+{
+  "id": "grid-1",
+  "source": "data/demo/grid.ts",
+  "date": "2026-12-29",
+  "kind": "demo_grid",
+  "units": "directed metres, min, km/h",
+  "zones": 6,
+  "nodes": 24,
+  "sourceRights": "Original illustrative schematic. No real sites, routes or tile data."
+}

@@ -1,0 +1,21 @@
+{
+  "contract": 1,
+  "decoder": "1.23.2/v1",
+  "code": [
+    "ml/gali_cv/export.py",
+    "apps/web/bundle.ts",
+    "apps/web/cv.worker.ts"
+  ],
+  "archive": "ZIP_STORED single flat directory, no extras",
+  "maxBytes": 32000000,
+  "source": "Kaggle output or local CPU development bundle",
+  "publishable": [
+    "trained_evaluated"
+  ],
+  "development": [
+    "smoke_untrained",
+    "fixture_only"
+  ],
+  "sourceTerms": "docs/DATA_CARD.md",
+  "receipt": "data/manifests/runtime-validation.json"
+}

@@ -46,7 +46,7 @@ def package(net,root,metrics,calibration,split,source,trained=False,run="smoke",
     put("anchors.json",anchors[0].tolist())
     put("canary_inputs.json",dict(width=13,height=7,pixels=pix.flatten().tolist()))
     put("canary_expected.json",dict(tensor=x.flatten()[::101].tolist(),offsets=offsets.flatten().tolist(),logits=logits.flatten().tolist(),boxes=native["boxes"].tolist(),labels=native["labels"].tolist(),scores=native["scores"].tolist()))
-    parity=dict(python="passed",browser="not_run",max_absolute=errors,heldout_raw_errors=checks,atol=.001,rtol=.001,torch=torch.__version__,torchvision=torchvision.__version__,ort=ort.__version__)
+    parity=dict(python="passed",browser="not_run",max_absolute=errors,sample_raw_errors=checks,atol=.001,rtol=.001,torch=torch.__version__,torchvision=torchvision.__version__,ort=ort.__version__)
     put("parity.json",parity)
     for name,item in [("metrics",metrics),("calibration",calibration),("split_manifest_summary",split),("data_sources",source)]:put(name+".json",item)
     status="trained_evaluated" if trained else "smoke_untrained"
