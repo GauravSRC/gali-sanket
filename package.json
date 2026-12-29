@@ -22,7 +22,13 @@
     "doctor": "node scripts/status.mjs",
     "handoff": "node scripts/status.mjs handoff",
     "budget": "node scripts/status.mjs guard",
-    "experiment": "tsx experiments/run.ts"
+    "experiment": "tsx experiments/run.ts",
+    "intake:evaluate": "tsx experiments/phrases.ts",
+    "artifacts:import": "node scripts/release.mjs --import-only",
+    "submission:refresh": "node scripts/release.mjs",
+    "release:after-training": "node scripts/release.mjs",
+    "release:smoke": "node scripts/release.mjs --development",
+    "capture": "node scripts/capture.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -39,20 +45,21 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "latest",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "@types/node": "22",
-    "typescript": "5.9",
-    "vite": "7",
     "@vitejs/plugin-react": "5",
-    "vite-plugin-pwa": "latest",
-    "vitest": "4",
-    "@playwright/test": "1.66.1",
-    "@electric-sql/pglite": "latest",
-    "tsx": "latest",
     "eslint": "9",
-    "typescript-eslint": "8",
     "fake-indexeddb": "latest",
-    "prettier": "latest"
+    "pptxgenjs": "^4.0.1",
+    "prettier": "latest",
+    "tsx": "latest",
+    "typescript": "5.9",
+    "typescript-eslint": "8",
+    "vite": "7",
+    "vite-plugin-pwa": "latest",
+    "vitest": "4"
   }
 }

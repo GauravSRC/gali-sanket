@@ -1,0 +1,33 @@
+{
+  "implemented": [
+    "deterministic planner and paired evaluator",
+    "local PWA and manual field review",
+    "optional Supabase workspaces and media",
+    "optional Gemini with database admission control",
+    "Kaggle pipeline, FP32 WASM and model center",
+    "static and hosted release paths"
+  ],
+  "tested": [
+    "Windows Node 22.14.0",
+    "Chromium desktop",
+    "WebKit narrow emulation",
+    "PGlite real SQL with simulated auth/storage tables",
+    "RDD2022 India ingestion",
+    "CPU smoke and browser parity",
+    "Vercel anonymous deep links and local fallback"
+  ],
+  "configurationRequired": [
+    "Supabase project and membership",
+    "Gemini free-key and model verification",
+    "optional Vercel GitHub integration"
+  ],
+  "trainingRequired": true,
+  "unexecuted": [
+    "Kaggle GPU run",
+    "live Gemini",
+    "Supabase hosted storage/Auth/RLS",
+    "physical phones",
+    "trained model publication"
+  ],
+  "deployment": "https://gali-sanket.vercel.app/demo"
+}
