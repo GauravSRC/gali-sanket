@@ -1,0 +1,53 @@
+import * as ort from 'onnxruntime-web/wasm'
+import wasm from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url'
+import {validate,runtime} from './bundle'
+import {preprocess,decode,iou} from './decoder'
+ort.env.wasm.numThreads=1
+ort.env.wasm.wasmPaths={wasm:new URL(wasm,self.location.href).href}
+const now=()=>performance.now()
+function close(actual:ArrayLike<number>,expected:number[],tol:number){
+ let error=0
+ if(actual.length!==expected.length)throw Error('Unexpected tensor length')
+ for(let i=0;i<actual.length;i++){
+ const d=Math.abs(actual[i]-expected[i]);if(!Number.isFinite(d)||d>tol*(1+Math.abs(expected[i])))throw Error('Parity mismatch '+i+' Δ '+d)
+ error=Math.max(d,error)
+ }
+ return error
+}
+self.onmessage=async({data:{bytes,file}})=>{
+ try{
+ const a=await validate(bytes)
+ if(file&&a.manifest.status!=='trained_evaluated')throw Error('Model not installed')
+ const {width:w,height:h,pixels}=a.input
+ const x=preprocess(pixels,w,h)
+ const pixelError=close(x.filter((_,i)=>i%101===0),a.expected.tensor,.0001)
+ const start=now()
+ const session=await ort.InferenceSession.create(a.model,{executionProviders:['wasm'],graphOptimizationLevel:'all'})
+ const init=now()-start
+ async function infer(input:Float32Array){
+ const result=await session.run({image:new ort.Tensor('float32',input,[1,3,320,320])})
+ return [result.offsets.data as Float32Array,result.logits.data as Float32Array] as const
+ }
+ const begin=now(),[offsets,logits]=await infer(x),cold=now()-begin
+ const errors=[close(offsets,a.expected.offsets,.001),close(logits,a.expected.logits,.001)]
+ const result=decode(offsets,logits,a.anchors,a.manifest.decoder,w,h,a.hash,a.cal)
+ const comparable=a.expected.scores.some((x:number)=>Math.abs(x-.2)>.0001)
+ const matches=a.expected.boxes.filter((b:number[],i:number)=>result.detections.some(x=>a.manifest.classes[a.expected.labels[i]]===x.category&&Math.abs(x.raw-a.expected.scores[i])<.002&&iou(b,x.box)>.97)).length
+ if(a.manifest.status==='trained_evaluated'&&(!comparable||matches<.9*Math.max(a.expected.boxes.length,result.detections.length)))throw Error('Insufficient native postprocess matches')
+ const warm=[]
+ for(let i=0;i<5;i++){const t=now();await infer(x);warm.push(now()-t)}
+ warm.sort((a,b)=>a-b)
+ const receipt={passed:true,bundle:a.bundle,hash:a.hash,status:a.manifest.status,runtime,browser:navigator.userAgent,at:new Date().toISOString(),provider:'WASM · 1 thread',init,cold,runs:5,p50:warm[2],p95:warm[4],pixelError,errors,post:{matches,native:a.expected.boxes.length,browser:result.detections.length,comparable}}
+ let photo
+ if(file){
+ const start=now(),bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})
+ const {width,height}=bitmap,canvas=new OffscreenCanvas(width,height),ctx=canvas.getContext('2d')!
+ ctx.drawImage(bitmap,0,0);bitmap.close()
+ const input=preprocess(ctx.getImageData(0,0,width,height).data,width,height,4)
+ const pre=now(),[o,l]=await infer(input),end=now()
+ photo={...decode(o,l,a.anchors,a.manifest.decoder,width,height,a.hash,a.cal),width,height,pre:pre-start,inference:end-pre,post:now()-end}
+ }
+ await session.release()
+ postMessage({receipt,photo,metrics:a.metrics,card:a.card,cal:a.cal,manifest:a.manifest})
+ }catch(e){postMessage({error:String(e)})}
+}
