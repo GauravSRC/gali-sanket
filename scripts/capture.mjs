@@ -1,8 +1,6 @@
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { browse } from './browser.mjs'
-const dir = 'submission',
-  shots = dir + '/screenshots'
 export const python = existsSync('.venv/Scripts/python.exe')
   ? '.venv/Scripts/python.exe'
   : existsSync('.venv/bin/python')
@@ -19,7 +17,10 @@ function stamp(n) {
     String(Math.floor((n % 1) * 1000)).padStart(3, '0')
   )
 }
-export async function capture(trained = false) {
+export async function capture(trained = false, root = '.', outDir) {
+  const dir = root + '/submission',
+    shots = dir + '/screenshots'
+  mkdirSync(root + '/docs', { recursive: true })
   mkdirSync(shots, { recursive: true })
   const ffmpeg = execFileSync(
     python,
@@ -68,9 +69,23 @@ export async function capture(trained = false) {
         },
       )
       await wait(
-        26,
-        'Repeated reports describe one concern. A quiet street can still need a visit.',
+        23,
+        'At 80 minutes the crew can visit more checkpoints. The planner recalculates the return trip.',
         async () => {
+          const budget = p.getByRole('slider', { name: 'Shift budget' })
+          for (let i = 0; i < 4; i++) await budget.press('ArrowRight')
+          await p.getByText('80 min', { exact: true }).first().waitFor()
+          await text('Start inspection').waitFor()
+          await shot('10-budget')
+        },
+      )
+      await wait(
+        28,
+        'Back to 60 minutes. Repeated reports can describe one concern.',
+        async () => {
+          const budget = p.getByRole('slider', { name: 'Shift budget' })
+          for (let i = 0; i < 4; i++) await budget.press('ArrowLeft')
+          await text('Start inspection').waitFor()
           await button('Reports 8').click()
           await scroll('.mapbox')
         },
@@ -81,6 +96,7 @@ export async function capture(trained = false) {
         async () => {
           await p.getByLabel('Policy').selectOption('0')
           await p.locator('.tabs button').first().click()
+          await text('Start inspection').waitFor()
           await shot('03-complaints')
         },
       )
@@ -89,7 +105,7 @@ export async function capture(trained = false) {
         'Now reserve 20% of the remaining shift for exploration. Travel and visit times count against the budget.',
         async () => {
           await p.getByLabel('Policy').selectOption('6')
-          await p.waitForTimeout(500)
+          await text('Start inspection').waitFor()
           await scroll('.compare')
           await shot('04-comparison')
         },
@@ -197,14 +213,16 @@ export async function capture(trained = false) {
       await wait(
         121,
         trained
-          ? 'The active bundle is validated against browser canaries before its measurements are displayed.'
+          ? 'The browser checks the trained model. It missed every D10 test crack. Manual review is essential.'
           : 'Manual mode is active. There is no trained detector installed and no invented prediction.',
         async () => {
           await p.goto(trained ? '/evidence' : '/model-center')
           if (trained) {
             await button('Load & verify metrics').click()
             await p.getByText(/Measured on public held-out/).waitFor()
-            await scroll('main section:last-child')
+            await scroll('#detector')
+            await p.evaluate(() => document.fonts.ready)
+            await shot('11-detector')
           } else await p.getByText(/Model not installed/).waitFor()
         },
       )
@@ -238,7 +256,7 @@ export async function capture(trained = false) {
       )
       await wait(
         162,
-        'GaliSanket by Gaurav Singh, team outlier. Next step: a consenting pilot. github.com/GauravSRC/gali-sanket',
+        'GaliSanket by Gaurav Singh, team outlier. We propose a small pilot. github.com/GauravSRC/gali-sanket',
         async () => {
           await p.goto('/')
           await p.locator('footer').waitFor()
@@ -251,6 +269,7 @@ export async function capture(trained = false) {
       viewport: { width, height },
       recordVideo: { dir: '.cache/video', size: { width, height } },
     },
+    outDir,
   )
   const srt = cues
     .map(
@@ -268,7 +287,7 @@ export async function capture(trained = false) {
     .join('\n')
   writeFileSync(dir + '/demo.srt', srt)
   writeFileSync(
-    'docs/DEMO_SCRIPT.md',
+    root + '/docs/DEMO_SCRIPT.md',
     '# Optional narration · silent capture\n\n' +
       cues
         .map((c) => stamp(c.from).slice(3, 8) + ' — ' + c.caption)
@@ -286,7 +305,9 @@ export async function capture(trained = false) {
       '-i',
       file,
       '-vf',
-      "pad=1440:1090:0:0:color=0x102f39,subtitles=submission/demo.srt:force_style='FontName=Arial,FontSize=8,MarginV=6,Outline=0,Shadow=0,Alignment=2'",
+      'pad=1440:1090:0:0:color=0x102f39,subtitles=' +
+        dir +
+        "/demo.srt:force_style='FontName=Arial,FontSize=8,MarginV=6,Outline=0,Shadow=0,Alignment=2'",
       '-an',
       '-vcodec',
       'libx264',
@@ -319,4 +340,5 @@ export async function capture(trained = false) {
     throw Error('Unexpected demo duration ' + seconds)
   return seconds
 }
-if (process.argv[1]?.endsWith('capture.mjs')) console.log(await capture())
+if (process.argv[1]?.endsWith('capture.mjs'))
+  console.log(await capture(existsSync('apps/web/public/models/current.json')))

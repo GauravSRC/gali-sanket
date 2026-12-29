@@ -38,3 +38,19 @@ test('directed travel, service, return and exact allocation', () => {
     routing({ ...graph, edges: [{ from: 0, to: 25, meters: 20 }] }, config),
   ).toThrow()
 })
+
+test('every insertion includes asymmetric travel, service and the chosen end', () => {
+  for (const open of [false, true]) {
+    const engine = routing(graph, { ...config, open })
+    const route = tasks.slice(1, 4)
+    const { at, delta } = engine.insert(route, tasks[4])
+    const alternatives = Array.from({ length: route.length + 1 }, (_, k) =>
+      engine.cost([...route.slice(0, k), tasks[4], ...route.slice(k)]),
+    )
+    expect(engine.cost(route).total + delta).toBeCloseTo(
+      Math.min(...alternatives.map((x) => x.total)),
+    )
+    expect(alternatives[at].end).toBe(open ? (at === route.length ? 4 : 3) : 0)
+    expect(engine.path(route).at(-1)).toBe(open ? 3 : 0)
+  }
+})

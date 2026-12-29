@@ -21,7 +21,7 @@ def match(rows,c,iou=.5):
     n=0;data=[]
     for r in rows:
         gold=np.where(r["truth"]==c)[0].tolist(); n+=len(gold)
-        for j in np.where(r["pred"]==c)[0]:
+        for j in sorted(np.where(r["pred"]==c)[0],key=lambda j:-float(r["score"][j])):
             k=max(gold,key=lambda k:r["ious"][j,k],default=None)
             hit=k is not None and r["ious"][j,k]>=iou
             if hit:gold.remove(k)
@@ -45,7 +45,9 @@ def fit(val,cal):
     cfg={"status":"uncalibrated","classes":{}}
     for c,name in enumerate(CLASSES[1:],1):
         n,data=match(val,c);f=curve(n,data)[2]
-        threshold=data[int(np.argmax(f))][0] if n and len(f) and f.max()>0 else .5
+        # A score cutoff includes the entire tie, never a prefix of tied boxes.
+        ends=[i for i,d in enumerate(data) if i+1==len(data) or d[0]!=data[i+1][0]]
+        threshold=data[max(ends,key=lambda i:f[i])][0] if n and ends and f.max()>0 else .5
         y=np.array([c in r["truth"] for r in cal],float)
         x=np.array([r["raw"][c] for r in cal],float)
         weights=None

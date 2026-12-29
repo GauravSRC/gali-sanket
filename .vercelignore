@@ -14,3 +14,10 @@ test-results
 *.mp4
 *.webm
 dist
+
+/GaliSanket-handoff-*.zip
+/rdd-cache
+/gali-output
+*.pt
+*.pth
+private_check_*

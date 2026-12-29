@@ -39,60 +39,85 @@ test('judge route, offline reload, review and conflict', async ({
   await expect(page.getByText('Record repair claim')).toBeVisible()
   expect(errors).toEqual([])
 })
-test('typed report, language, keyboard, planner, registry and manual mode', async ({
+// A service worker can intercept the request before Playwright's 404 route on WebKit.
+test.describe('simulated missing model', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('typed report, language, keyboard, planner, registry and manual mode', async ({
+    page,
+  }) => {
+    await page.route('**/models/current.json', (route) =>
+      route.fulfill({ status: 404, body: '' }),
+    )
+    for (const route of [
+      '/',
+      '/demo',
+      '/plan',
+      '/coverage',
+      '/evidence',
+      '/model-center',
+      '/settings',
+      '/workspace',
+      '/report',
+    ]) {
+      await page.goto(route)
+      await page.locator('h1').first().waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        route,
+      ).toBe(true)
+      if (route === '/plan') {
+        const slider = page.getByRole('slider')
+        await slider.press('ArrowRight')
+        await expect(slider).toBeFocused()
+        await slider.press('ArrowLeft')
+        await expect(slider).toHaveValue('60')
+        await expect(page.getByText('Approve plan')).toBeEnabled()
+        await page.getByLabel('Move later').first().press('Enter')
+        await expect(page.getByText('Approve plan')).toBeDisabled()
+        await page.getByLabel('Move later').first().press('Enter')
+        await expect(page.getByText('Approve plan')).toBeEnabled()
+        await page.getByText('Approve plan').press('Enter')
+        await expect(page.getByText('Plan saved locally')).toBeVisible()
+      }
+      if (route === '/evidence')
+        await expect(page.getByText('Reserve 10%')).toBeVisible()
+      if (route === '/model-center')
+        await expect(page.getByText(/Model not installed/)).toBeVisible()
+    }
+    await page.getByText('हिन्दी', { exact: true }).press('Enter')
+    await expect(
+      page.getByRole('heading', { name: 'सड़क की समस्या दर्ज करें' }),
+    ).toBeVisible()
+    await page.getByText('EN', { exact: true }).press('Enter')
+    await page.locator('textarea').fill('gaddha hai near market')
+    await page.getByText('Suggest details').press('Enter')
+    await expect(page.getByLabel('Category')).toHaveValue('D40')
+    await page.getByRole('checkbox').press('Space')
+    await page.getByText('Save report').press('Enter')
+    await expect(page.getByText('Saved on this device')).toBeVisible()
+  })
+})
+
+test('required visits, queue gaps, reserve, endpoint and dark theme', async ({
   page,
 }) => {
-  await page.route('**/models/current.json', (route) =>
-    route.fulfill({ status: 404, body: '' }),
-  )
-  for (const route of [
-    '/',
-    '/demo',
-    '/plan',
-    '/coverage',
-    '/evidence',
-    '/model-center',
-    '/settings',
-    '/workspace',
-    '/report',
-  ]) {
-    await page.goto(route)
-    await page.locator('h1').first().waitFor()
-    await page.evaluate(() => document.fonts.ready)
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-      route,
-    ).toBe(true)
-    if (route === '/plan') {
-      const slider = page.getByRole('slider')
-      await slider.press('ArrowRight')
-      await expect(slider).toBeFocused()
-      await slider.press('ArrowLeft')
-      await expect(slider).toHaveValue('60')
-      await expect(page.getByText('Approve plan')).toBeEnabled()
-      await page.getByLabel('Move later').first().press('Enter')
-      await expect(page.getByText('Approve plan')).toBeDisabled()
-      await page.getByLabel('Move later').first().press('Enter')
-      await expect(page.getByText('Approve plan')).toBeEnabled()
-      await page.getByText('Approve plan').press('Enter')
-      await expect(page.getByText('Plan saved locally')).toBeVisible()
-    }
-    if (route === '/evidence')
-      await expect(page.getByText('Reserve 10%')).toBeVisible()
-    if (route === '/model-center')
-      await expect(page.getByText(/Model not installed/)).toBeVisible()
-  }
-  await page.getByText('हिन्दी', { exact: true }).press('Enter')
-  await expect(
-    page.getByRole('heading', { name: 'सड़क की समस्या दर्ज करें' }),
-  ).toBeVisible()
-  await page.getByText('EN', { exact: true }).press('Enter')
-  await page.locator('textarea').fill('gaddha hai near market')
-  await page.getByText('Suggest details').press('Enter')
-  await expect(page.getByLabel('Category')).toHaveValue('D40')
-  await page.getByRole('checkbox').press('Space')
-  await page.getByText('Save report').press('Enter')
-  await expect(page.getByText('Saved on this device')).toBeVisible()
+  await page.goto('/plan')
+  await page.getByRole('button', { name: 'Switch theme' }).click()
+  await expect(page.locator('body')).toHaveClass(/dark/)
+  await page.getByRole('button', { name: /Gaps [0-9]/ }).click()
+  const first = page.getByLabel('Required').first()
+  await first.check()
+  await page.getByLabel('Exploration').selectOption('0.3')
+  await page.getByLabel('End point').selectOption('1')
+  await page.getByRole('slider', { name: 'Shift budget' }).press('Home')
+  await expect(page.getByText('Approve plan')).toBeDisabled()
+  await page.getByRole('slider', { name: 'Shift budget' }).press('End')
+  await expect(page.getByText('Approve plan')).toBeEnabled()
+  await expect(first).toBeChecked()
+  await expect(page.getByText(/0.0 return/)).toBeVisible()
+  await page.reload()
+  await expect(page.locator('body')).toHaveClass(/dark/)
 })

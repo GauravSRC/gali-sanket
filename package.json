@@ -28,7 +28,8 @@
     "submission:refresh": "node scripts/release.mjs",
     "release:after-training": "node scripts/release.mjs",
     "release:smoke": "node scripts/release.mjs --development",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "release:check": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -61,5 +62,13 @@
     "vite": "7",
     "vite-plugin-pwa": "latest",
     "vitest": "4"
+  },
+  "overrides": {
+    "pptxgenjs": {
+      "image-size": "2.4.0"
+    },
+    "workbox-build": {
+      "glob": "15.0.19"
+    }
   }
 }

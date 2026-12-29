@@ -65,6 +65,13 @@ export default function Field() {
       })
   }, [db, key, review])
   if (review) return <Review id={id!} />
+  if (id && !grid[node])
+    return (
+      <section className="panel">
+        <h1>Checkpoint unavailable</h1>
+        <Link to="/records">Return to records</Link>
+      </section>
+    )
   if (receipt)
     return (
       <section className="panel narrow">
@@ -115,6 +122,8 @@ export default function Field() {
     wait(true)
     msg('')
     try {
+      if (id && Date.parse(String(form.get('time'))) > Date.now())
+        throw Error('Choose a past or current observation time.')
       if (id && existing?.status === 'reviewed_resolved')
         throw Error('Reopen this record before collecting a new observation')
       const target = id || uid(),

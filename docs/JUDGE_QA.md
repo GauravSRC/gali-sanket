@@ -8,6 +8,6 @@
 
 **Does the model decide what is safe?** No. It can suggest four annotated visual categories. Inspection, repair review and acceptance require human records. Unseen areas stay unknown.
 
-**What is real today?** A deployed PWA, a shared planner, recorded offline recovery, a measured simulation, real India annotation audit and CPU/browser model contract tests. The incidents are synthetic. Full training, hosted service integration tests and institutional adoption are separate.
+**What is real today?** A deployed PWA, a shared planner, recorded offline recovery, a measured simulation, an India annotation audit, a T4-trained detector and browser parity checks. The incidents are synthetic. Hosted services and institutional adoption remain unverified.
 
 **How would a pilot start?** Obtain consent and agree on short inspection units, evidence access and deletion. Shadow existing shifts, compare estimates with logged time and ask inspectors to review omissions. Proposed adoption remains a hypothesis.

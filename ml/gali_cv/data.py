@@ -29,7 +29,11 @@ def parse(path,w,h):
 def audit(root,out,country="India",seed=267):
     out.mkdir(exist_ok=True,parents=True)
     photos=sorted(p for p in root.rglob("*") if p.suffix.lower() in (".jpeg",".jpg") and 'train' in p.parts)
-    xml={p.stem:p for p in root.rglob("*.xml") if 'train' in p.parts}
+    xml={}
+    for p in sorted(root.rglob("*.xml")):
+        if 'train' not in p.parts:continue
+        if p.stem in xml:raise ValueError(f"Ambiguous annotation name {p.stem}")
+        xml[p.stem]=p
     if not photos: raise RuntimeError("Expected India/train/images/*.jpg with train/annotations/xmls")
     rows=[];counts=Counter();fingerprints=[];parent=[];digests={}
     def find(a):

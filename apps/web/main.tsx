@@ -132,8 +132,12 @@ function SettingsPage() {
         </button>
         <button
           onClick={async () => {
-            await caches.delete('gali-models')
-            notify('Model cache cleared')
+            try {
+              await (await import('./Center')).clearModelCache()
+              notify('Model cache cleared')
+            } catch {
+              notify('Model cache unavailable in this browser')
+            }
           }}
         >
           Clear model cache

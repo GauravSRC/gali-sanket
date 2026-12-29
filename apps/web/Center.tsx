@@ -2,13 +2,39 @@ import { useEffect, useState, useRef } from 'react'
 import { cloud, configured, rpc } from './cloud'
 import { digest, runtime } from './bundle'
 import { useApp, fmt } from './state'
+import type { Calibration } from './decoder'
+import { visibleCandidates } from './decoder'
 import type { ModelSuggestion } from '@gali/domain'
 import Dexie from 'dexie'
 const channel = import.meta.env.VITE_PUBLIC_MODEL_CHANNEL
 const hosted = configured && channel && channel !== 'gali-demo'
-const cache = 'gali-models'
 const db = new Dexie('gali-validation')
 db.version(1).stores({ receipts: 'bundle' })
+db.version(2).stores({ releases: 'id' })
+const releases = db.table<{ id: string; bundle: string; bytes: Uint8Array }>(
+  'releases',
+)
+export async function clearModelCache() {
+  await releases.clear()
+  if (typeof caches !== 'undefined') await caches.delete('gali-models')
+}
+// WebKit may lack OffscreenCanvas inside a worker. Send only the bounded edited pixels.
+async function pixels(file: Blob) {
+  if (file.size > 10000000) throw Error('Photo too large')
+  const b = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  try {
+    const canvas = document.createElement('canvas')
+    if (b.width > 1280 || b.height > 1280)
+      throw Error('Use an edited photo up to 1280 px')
+    canvas.width = b.width
+    canvas.height = b.height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(b, 0, 0)
+    return ctx.getImageData(0, 0, b.width, b.height)
+  } finally {
+    b.close()
+  }
+}
 type Receipt = {
   bundle: string
   hash: string
@@ -21,12 +47,21 @@ type Receipt = {
 }
 type Result = {
   receipt: Receipt
-  metrics: { summary?: { images: number; mAP: number; AP50: number } }
+  metrics: {
+    summary?: {
+      images: number
+      mAP: number
+      AP50: number
+      negatives: number
+      false_alarm_images: number
+    }
+  }
   card: string
-  cal: unknown
+  cal: Calibration
   manifest: { sha: string }
   photo?: {
     detections: ModelSuggestion[]
+    presence: { category: string; probability: number | null }[]
     width: number
     height: number
     pre: number
@@ -34,12 +69,35 @@ type Result = {
     post: number
   }
 }
-export async function pointer(): Promise<string | null> {
-  if (hosted) return await rpc('published', { c: channel })
-  const res = await fetch('/models/current.json', { cache: 'no-store' })
-  if (res.status === 404 || !res.headers.get('content-type')?.includes('json'))
-    return null
-  return (await res.json()).active
+const missing = 'Model not installed'
+const unavailable = 'Browser runtime unsupported'
+const failed = 'Model validation failed'
+const bad = 'Invalid model bundle'
+const download = 'Model download failed'
+const inference = 'Inference failed'
+function problem(kind: string, reason: unknown) {
+  return new Error(kind + ' · ' + String(reason).slice(0, 240))
+}
+export async function pointer(signal?: AbortSignal): Promise<string | null> {
+  let active: unknown
+  if (hosted) active = await rpc('published', { c: channel })
+  else {
+    const res = await fetch('/models/current.json', {
+      cache: 'no-store',
+      signal,
+    })
+    if (res.status === 404) return null
+    if (!res.ok) throw Error('Channel HTTP ' + res.status)
+    if (!res.headers.get('content-type')?.includes('json'))
+      throw Error('Invalid channel response')
+    const data = await res.json()
+    if (data.runtime !== runtime) throw Error('Channel runtime mismatch')
+    active = data.active
+  }
+  if (hosted && active === null) return null
+  if (typeof active !== 'string' || !/^[a-f0-9]{64}$/.test(active))
+    throw Error('Invalid channel hash')
+  return active
 }
 async function load(
   d: string,
@@ -48,26 +106,33 @@ async function load(
   c = channel,
 ) {
   if (!/^[a-f0-9]{64}$/.test(d)) throw Error('Invalid channel hash')
-  const path = '/models/' + d + '.zip',
-    store = await caches.open(cache).catch(() => null),
-    cached = await store?.match(path)
-  if (cached) {
-    const b = new Uint8Array(await cached.arrayBuffer())
-    if ((await digest(b)) === d) return b
-    await store?.delete(path)
+  const path = '/models/' + d + '.zip'
+  // Private rollback bundles require fresh owner authorization.
+  const remote = !!(hosted || (c && c !== 'gali-demo'))
+  if (!remote) {
+    const cached = await releases.get('active').catch(() => undefined)
+    if (
+      cached &&
+      cached.bundle === d &&
+      cached.bytes.length <= 32000000 &&
+      (await digest(cached.bytes)) === d
+    )
+      return cached.bytes
+    if (cached) await releases.clear().catch(() => {})
   }
-  const auth = hosted
+  signal.throwIfAborted()
+  const auth = remote
     ? (await (await cloud()).auth.getSession()).data.session
     : null
   const base = import.meta.env.VITE_SUPABASE_URL,
     key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  const url = hosted
+  const url = remote
     ? base + '/storage/v1/object/authenticated/models/' + c + '/' + d + '.zip'
     : path
   const t = performance.now()
   const r = await fetch(url, {
     signal,
-    headers: hosted
+    headers: remote
       ? {
           apikey: key,
           ...(auth || key.startsWith('eyJ')
@@ -76,7 +141,7 @@ async function load(
         }
       : {},
   })
-  if (!r.ok || !r.body) throw Error('Model download failed. Use manual entry.')
+  if (!r.ok || !r.body) throw Error('HTTP ' + r.status)
   const size = Number(r.headers.get('content-length'))
   if (size > 32000000) throw Error('Model too large')
   if (
@@ -96,7 +161,12 @@ async function load(
       throw Error('Size limit')
     }
     chunks.push(value)
-    progress(n + ' bytes received')
+    progress(
+      'Downloading model · ' +
+        (n / 1e6).toFixed(1) +
+        (size ? ' / ' + (size / 1e6).toFixed(1) : '') +
+        ' MB',
+    )
   }
   const bytes = new Uint8Array(n)
   let offset = 0
@@ -104,15 +174,9 @@ async function load(
     bytes.set(v, offset)
     offset += v.length
   }
-  if ((await digest(bytes)) !== d) throw Error('Pointer checksum mismatch')
-  try {
-    if (store) {
-      for (const k of await store.keys()) await store.delete(k)
-      await store.put(path, new Response(bytes))
-    }
-  } catch {
-    progress('Cache unavailable')
-  }
+  signal.throwIfAborted()
+  if ((await digest(bytes)) !== d)
+    throw problem(bad, 'Pointer checksum mismatch')
   progress(
     'Downloaded ' + n + ' bytes in ' + fmt(performance.now() - t) + ' ms',
   )
@@ -120,69 +184,179 @@ async function load(
 }
 export function check(
   bytes: Uint8Array,
-  file?: Blob,
+  file?: ImageData,
   signal?: AbortSignal,
 ): Promise<Result> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./cv.worker.ts', import.meta.url), {
-      type: 'module',
-    })
-    const timer = setTimeout(() => end('Validation timeout'), 90000)
-    function end(error?: string) {
+    if (signal?.aborted) return reject(Error('Cancelled'))
+    let worker: Worker
+    try {
+      worker = new Worker(new URL('./cv.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+    } catch (e) {
+      return reject(problem(unavailable, e))
+    }
+    const timer = setTimeout(
+      () => end(problem(file ? inference : failed, 'Timed out')),
+      90000,
+    )
+    const abort = () => end(Error('Cancelled'))
+    function end(error?: Error) {
       worker.terminate()
       clearTimeout(timer)
-      if (error) reject(Error(error))
+      signal?.removeEventListener('abort', abort)
+      if (error) reject(error)
     }
-    signal?.addEventListener('abort', () => end('Cancelled'), { once: true })
+    signal?.addEventListener('abort', abort, { once: true })
     worker.onerror = (e) =>
-      end(e.message || 'WASM unavailable · use manual entry')
+      end(problem(unavailable, e.message || 'Worker unavailable'))
+    worker.onmessageerror = () =>
+      end(problem(file ? inference : failed, 'Invalid worker response'))
     worker.onmessage = ({ data }) => {
-      if (data.error) return end(data.error)
+      if (data.error) return end(problem(data.phase || failed, data.error))
+      if (!data.receipt?.passed || data.receipt.runtime !== runtime)
+        return end(Error(failed))
+      if (file && !Array.isArray(data.photo?.detections))
+        return end(Error(inference))
       end()
       resolve(data)
     }
-    worker.postMessage({ bytes, file })
+    try {
+      worker.postMessage({ bytes, file }, file ? [file.data.buffer] : [])
+    } catch (e) {
+      end(problem(unavailable, e))
+    }
   })
 }
 function useModel() {
   const [active, set] = useState<string | null>(),
     [msg, info] = useState(''),
+    [busy, working] = useState(false),
     [result, done] = useState<Result>(),
     ctrl = useRef<AbortController | null>(null)
   useEffect(() => {
-    pointer()
-      .then(set)
-      .catch(() => info('Channel unavailable · manual mode'))
+    const initial = new AbortController()
+    pointer(initial.signal)
+      .then((value) => {
+        if (!initial.signal.aborted) set(value)
+      })
+      .catch((e) => {
+        if (!initial.signal.aborted && !ctrl.current)
+          info(problem(download, e).message)
+      })
+    return () => {
+      initial.abort()
+      ctrl.current?.abort()
+      ctrl.current = null
+    }
   }, [])
+  function cancel() {
+    ctrl.current?.abort()
+    ctrl.current = null
+    working(false)
+    info('Cancelled')
+  }
   async function run(file?: Blob, zip?: File, override?: string, c?: string) {
     ctrl.current?.abort()
     const ac = new AbortController()
     ctrl.current = ac
-    info('Reading bundle…')
+    const signal = ac.signal
+    const progress = (text: string) => {
+      if (!signal.aborted) info(text)
+    }
+    progress('Reading bundle…')
+    working(true)
     done(undefined)
+    let phase = zip ? bad : download
     try {
+      if (
+        typeof WebAssembly === 'undefined' ||
+        !globalThis.crypto?.subtle ||
+        typeof Worker === 'undefined'
+      )
+        throw Error(unavailable)
       if (zip && zip.size > 32000000) throw Error('Bundle too large')
+      if (!zip && !override && !active) throw Error(missing)
       const bytes = zip
         ? new Uint8Array(await zip.arrayBuffer())
-        : await load(override || active!, info, ac.signal, c)
-      info('Checking files and running WASM canaries…')
-      const result = await check(bytes, file, ac.signal)
-      if (!zip && !override && (await pointer()) !== result.receipt.bundle) {
-        set(await pointer())
-        throw Error('Model channel changed. Verify the new version.')
+        : await load(override || active!, progress, signal, c)
+      signal.throwIfAborted()
+      phase = inference
+      const image = file ? await pixels(file) : undefined
+      signal.throwIfAborted()
+      phase = failed
+      progress('Checking files and running WASM canaries…')
+      const result = await check(bytes, image, signal)
+      signal.throwIfAborted()
+      if (!zip && !override) {
+        phase = download
+        const current = await pointer(signal)
+        signal.throwIfAborted()
+        phase = failed
+        if (current !== result.receipt.bundle) {
+          set(current)
+          throw Error('Model channel changed. Verify the new version.')
+        }
       }
       if (!zip && result.receipt.status !== 'trained_evaluated')
         throw Error('Untrained channel rejected')
-      await db.table('receipts').put(result.receipt)
+      if (!zip && !override && !hosted) {
+        try {
+          if ((await releases.get('active'))?.bundle !== result.receipt.bundle)
+            await releases.put({
+              id: 'active',
+              bundle: result.receipt.bundle,
+              bytes,
+            })
+          await caches.delete('gali-models')
+        } catch {
+          /* Private browsing can prevent persistent caching. */
+        }
+      }
+      signal.throwIfAborted()
+      const saved = await db
+        .table('receipts')
+        .put(result.receipt)
+        .then(
+          () => true,
+          () => false,
+        )
+      signal.throwIfAborted()
       done(result)
-      info('Browser validation passed')
+      info(
+        'Browser validation passed' +
+          (saved ? '' : ' · Receipt storage unavailable'),
+      )
       return result
     } catch (e) {
-      info(String(e))
+      const error = signal.aborted
+        ? Error('Cancelled')
+        : e instanceof Error &&
+            [
+              missing,
+              unavailable,
+              failed,
+              bad,
+              download,
+              inference,
+              'Cancelled',
+            ].some((x) => e.message.startsWith(x))
+          ? e
+          : problem(phase, e)
+      progress(error.message + ' · Manual entry remains available.')
+      throw error
     } finally {
-      if (ctrl.current === ac) ctrl.current = null
+      if (ctrl.current === ac) {
+        ctrl.current = null
+        working(false)
+      }
     }
   }
+  const validate = (zip?: File) =>
+    run(undefined, zip).catch(() => {
+      /* run displays the failure */
+    })
   return {
     active,
     set,
@@ -190,22 +364,51 @@ function useModel() {
     msg,
     info,
     run,
-    cancel: () => ctrl.current?.abort(),
+    cancel,
+    validate,
+    busy,
+    reset: () => {
+      cancel()
+      info('')
+      done(undefined)
+    },
   }
+}
+function Limits() {
+  const { t } = useApp()
+  return (
+    <p className="model-notice">
+      {t(
+        'AI suggestions are experimental. The detector may miss road damage or flag healthy surfaces. Verify observations manually. D10 (transverse cracks) had zero AP50 and no useful detection in this evaluation.',
+        'एआई के सुझाव प्रयोगात्मक हैं। क्षति छूट सकती है या गलत चेतावनी मिल सकती है। स्वयं जाँच करें। इस परीक्षण में D10 (आड़ी दरार) की AP50 शून्य थी।',
+      )}
+    </p>
+  )
+}
+function channelLabel(active?: string | null) {
+  return active ? 'Active model' : active === null ? missing : 'Model channel'
 }
 export function ActiveEvidence() {
   const m = useModel(),
     s = m.result?.metrics.summary
   return (
-    <section className="panel">
-      <h2>Detector · {m.active ? 'active channel' : 'Model not installed'}</h2>
+    <section className="panel detector" id="detector">
+      <div className="eyebrow">SSDLite 320 · Browser inference</div>
+      <h2>Detector · {channelLabel(m.active)}</h2>
       {m.active ? (
         <>
-          <p>Bundle {m.active}</p>
-          <button onClick={() => m.run()}>
-            Load &amp; verify metrics
-          </button>{' '}
-          <button onClick={m.cancel}>Cancel</button>
+          <Limits />
+          <div className="row">
+            <button
+              className="primary"
+              disabled={m.busy}
+              onClick={() => m.validate()}
+            >
+              Load &amp; verify metrics
+            </button>
+            {m.busy && <button onClick={m.cancel}>Cancel</button>}
+            <code title={m.active}>ZIP {m.active.slice(0, 12)}…</code>
+          </div>
         </>
       ) : (
         <p>Manual observation only. No measured image results loaded.</p>
@@ -214,12 +417,30 @@ export function ActiveEvidence() {
       {s && (
         <>
           <p>
-            Measured on public held-out images · GaliSanket internal RDD2022
-            holdout · {s.images} images · mAP {s.mAP} · AP50 {s.AP50}
+            Measured on public held-out images · RDD2022 India · {s.images}{' '}
+            internal test images
           </p>
-          <pre>{m.result?.card}</pre>
+          <div className="model-grid">
+            <div>
+              AP50<strong>{(s.AP50 * 100).toFixed(2)}%</strong>
+            </div>
+            <div>
+              mAP@50:95<strong>{(s.mAP * 100).toFixed(2)}%</strong>
+            </div>
+            <div>
+              False alarms on negatives
+              <strong>
+                {s.false_alarm_images} / {s.negatives}
+              </strong>
+            </div>
+          </div>
+          <p>
+            WASM consistency checks compare browser output with Python. Field
+            performance is unknown.
+          </p>
           <details>
             <summary>Class results, calibration and thresholds</summary>
+            <pre>{m.result?.card}</pre>
             <pre>
               {JSON.stringify([m.result?.metrics, m.result?.cal], null, 2)}
             </pre>
@@ -238,69 +459,117 @@ export function Inference({
 }) {
   const m = useModel(),
     p = m.result?.photo,
-    [threshold, set] = useState(0.5)
-  const visible = p?.detections.filter((d) => d.raw >= threshold) || []
+    [threshold, set] = useState<number | null>(null)
+  const visible = p
+    ? visibleCandidates(p.detections, m.result!.cal, threshold)
+    : []
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    if (p && ref.current)
-      createImageBitmap(file).then((b) => {
-        const c = ref.current?.getContext('2d')
-        if (!c) return
-        c.drawImage(b, 0, 0)
-        b.close()
-        c.strokeStyle = '#ffb200'
-        c.lineWidth = 3
-        for (const {
-          box: [x, y, X, Y],
-        } of visible)
-          c.strokeRect(x, y, X - x, Y - y)
+    if (!p) return
+    let stale = false
+    createImageBitmap(file, { imageOrientation: 'from-image' })
+      .then((b) => {
+        try {
+          const c = ref.current?.getContext('2d')
+          if (!c || stale) return
+          c.drawImage(b, 0, 0)
+          c.strokeStyle = '#ffb200'
+          c.lineWidth = 3
+          for (const {
+            box: [x, y, X, Y],
+          } of visible)
+            c.strokeRect(x, y, X - x, Y - y)
+        } finally {
+          b.close()
+        }
       })
+      .catch(() => {
+        if (!stale)
+          m.info('Overlay unavailable. Verify the edited photo manually.')
+      })
+    return () => {
+      stale = true
+    }
   }, [p, file, threshold])
+  async function detect() {
+    try {
+      const result = await m.run(file)
+      set(null)
+      onResult(visibleCandidates(result.photo!.detections, result.cal, null))
+    } catch {
+      /* Preserve saved suggestions on failure or cancellation. */
+    }
+  }
   return (
     <div className="guide">
       {m.active ? (
         <>
-          <button
-            type="button"
-            onClick={() =>
-              m
-                .run(file)
-                .then((r) => onResult(r?.photo?.detections.slice(0, 10) || []))
-            }
-          >
+          <Limits />
+          <button type="button" disabled={m.busy} onClick={detect}>
             Run local detector
           </button>{' '}
-          <button type="button" onClick={m.cancel}>
-            Cancel
-          </button>
+          {m.busy && (
+            <button type="button" onClick={m.cancel}>
+              Cancel
+            </button>
+          )}
         </>
       ) : (
-        'Model not installed · use manual assessment.'
+        channelLabel(m.active) + ' · use manual assessment.'
       )}
-      <p>{m.msg}</p>
+      <p role="status">{m.msg}</p>
       {p && (
         <>
-          <canvas ref={ref} width={p.width} height={p.height} />
+          <strong role="status">
+            {visible.length
+              ? visible.length + ' candidate suggestions shown'
+              : 'No detections at this threshold. This does not establish road safety.'}
+          </strong>
+          <canvas
+            ref={ref}
+            width={p.width}
+            height={p.height}
+            aria-label="Candidate boxes on the edited image"
+          />
           <label>
-            Display threshold {threshold}
+            Display threshold{' '}
+            {threshold === null ? '· class defaults' : threshold.toFixed(2)}
             <input
               type="range"
               min=".01"
               max="1"
               step=".01"
-              value={threshold}
+              value={threshold ?? 0.5}
               onChange={(e) => set(+e.target.value)}
             />
           </label>
-          {visible.slice(0, 10).map((v, i) => (
+          <button type="button" onClick={() => set(null)}>
+            Use class defaults
+          </button>
+          <p>
+            Preview up to ten boxes. Saved suggestions always use the validation
+            cutoffs. Scores are raw.
+          </p>
+          {visible.map((v, i) => (
             <span key={i}>
-              {v.category} · raw {fmt(v.raw)}{' '}
+              {v.category} · raw {v.raw.toFixed(3)}{' '}
             </span>
           ))}
+          <details>
+            <summary>Class cutoffs and image-level estimates</summary>
+            {p.presence.map((x) => (
+              <p key={x.category}>
+                {x.category} · cutoff{' '}
+                {m.result?.cal.classes?.[x.category].threshold.toFixed(3)} ·{' '}
+                {x.probability === null
+                  ? 'uncalibrated'
+                  : 'image presence estimate ' + x.probability.toFixed(3)}
+              </p>
+            ))}
+          </details>
           <p>
             WASM · {fmt(p.pre)} ms preprocessing · {fmt(p.inference)} ms
-            inference · {fmt(p.post)} ms decoding. Empty results do not
-            establish absence.
+            inference · {fmt(p.post)} ms decoding
           </p>
         </>
       )}
@@ -328,6 +597,8 @@ export default function Center() {
   }, [store])
   async function publish(undo = false) {
     if (
+      local ||
+      role !== 'owner' ||
       !own ||
       !confirm(
         'Publish only the reviewed model ZIP to this workspace channel? No private photos or secrets may be included.',
@@ -373,7 +644,7 @@ export default function Center() {
     <section className="panel narrow">
       <h1>Model center</h1>
       <p>
-        {m.active ? 'Published ID · ' + m.active : 'Model not installed'} ·{' '}
+        {m.active ? 'Published ID · ' + m.active : channelLabel(m.active)} ·{' '}
         {own ? 'Owner channel ' + own.id : 'Private local preview'}
       </p>
       <p>
@@ -381,21 +652,25 @@ export default function Center() {
         the model contract, file hashes, pixels, raw heads and decoding in
         single-thread WASM. Smoke weights cannot be activated.
       </p>
+      {m.active && <Limits />}
       <input
         type="file"
         aria-label="Training bundle"
         accept=".zip"
-        onChange={(e) => select(e.target.files?.[0])}
+        onChange={(e) => {
+          m.reset()
+          select(e.target.files?.[0])
+        }}
       />
       <div className="row">
         <button
           className="primary"
-          disabled={!file}
-          onClick={() => m.run(undefined, file)}
+          disabled={!file || m.busy}
+          onClick={() => m.validate(file)}
         >
           Validate bundle
         </button>
-        <button onClick={m.cancel}>Cancel</button>
+        {m.busy && <button onClick={m.cancel}>Cancel</button>}
       </div>
       <p role="status">{m.msg}</p>
       {m.result && (

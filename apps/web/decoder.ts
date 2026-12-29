@@ -109,3 +109,16 @@ export function decode(
   })
   return { detections, presence }
 }
+
+// Preview changes never change the default validation cutoffs saved on the record.
+export function visibleCandidates(
+  boxes: ModelSuggestion[],
+  cal: Calibration,
+  override: number | null,
+) {
+  return boxes
+    .filter(
+      (d) => d.raw >= (override ?? cal.classes?.[d.category]?.threshold ?? 0.5),
+    )
+    .slice(0, 10)
+}

@@ -7,7 +7,7 @@ import {
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
-const dir = 'submission/'
+let dir = 'submission/'
 const base = '112F38',
   green = '006D61',
   amber = 'F9C264',
@@ -30,7 +30,7 @@ const g = lookup('GaliSanket'),
 const num = (x) => x.toFixed(2),
   pct = (x) => (100 * x).toFixed(1) + '%'
 const chartNote =
-  'Across all settings, the 20% policy trades immediate findings for more recently observed checkpoints.'
+  'Averaged across settings, the 20% reserve trades immediate findings for more recently observed checkpoints.'
 const credit = 'outlier   /   Gaurav Singh   /   IIT (BHU), Varanasi'
 const css =
   '<style>@font-face{font-family:Inter;src:url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2)}@font-face{font-family:Noto;src:url(../node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2)}*{box-sizing:border-box}body{margin:0;font-family:Inter,Noto,Arial,sans-serif;color:#112f38}section{position:relative;break-after:page;overflow:hidden}section:last-child{break-after:auto}section>*{position:absolute}div{white-space:pre-line;line-height:1.22} @media screen{body{background:#bbb}section{margin:20px auto}}</style>'
@@ -55,8 +55,25 @@ async function print(browser, name, html, width = 1280, height = 720) {
   )
   const p = await browser.newPage({ viewport: { width, height } })
   await p.emulateMedia({ media: 'print' })
+  const original = read(file, 'utf8')
+  write(
+    file,
+    original.replaceAll(
+      '../node_modules/',
+      pathToFileURL(resolve('node_modules')).href + '/',
+    ),
+  )
   await p.goto(pathToFileURL(resolve(file)).href)
+  write(file, original)
   await p.evaluate(() => document.fonts.ready)
+  if (
+    !(await p.evaluate(
+      () =>
+        [...document.images].every((i) => i.complete && i.naturalWidth > 0) &&
+        Array.from(document.fonts).every((f) => f.status !== 'error'),
+    ))
+  )
+    throw Error('Missing images or fonts in ' + name)
   const clipped = await p.evaluate(() =>
     Array.from(document.querySelectorAll('section>div'))
       .filter(
@@ -72,8 +89,17 @@ async function print(browser, name, html, width = 1280, height = 720) {
     printBackground: true,
     preferCSSPageSize: true,
   })
-  for (const [i, s] of (await p.locator('section').all()).entries())
+  for (const [i, s] of (await p.locator('section').all()).entries()) {
     await s.screenshot({ path: '.cache/pages/' + name + i + '.png' })
+    if (name === 'Pitch' && [3, 5].includes(i))
+      await s.screenshot({
+        path:
+          dir +
+          'screenshots/' +
+          (i === 3 ? '12-architecture' : '13-policy-chart') +
+          '.png',
+      })
+  }
   await p.close()
 }
 async function deck(browser, short, model) {
@@ -340,12 +366,11 @@ async function deck(browser, short, model) {
     text(650, 395, 550, 50, 'Current detector status', 32, green, true)
     text(
       650,
-      458,
-      543,
-      160,
-      model +
-        ' A score cannot establish defect depth, safety or repair quality.',
-      23,
+      455,
+      550,
+      184,
+      model + ' Verify manually. Scores cannot certify safety.',
+      22,
     )
     finish(
       'Arya et al., RDD2022 • doi.org/10.6084/m9.figshare.21431547.v1 • Internal grouped holdout, separate from challenge test',
@@ -361,9 +386,7 @@ async function deck(browser, short, model) {
     170,
     1130,
     68,
-    short
-      ? 'A React PWA runs the TypeScript planner locally. IndexedDB preserves field records. Supabase, Gemini and ONNX are optional.'
-      : chartNote,
+    short ? 'React PWA with offline field records. ' + model : chartNote,
     22,
     grey,
   )
@@ -403,7 +426,7 @@ async function deck(browser, short, model) {
   finish(
     short
       ? credit + '    •    ' + url
-      : 'Source: apps/web/public/results.json • ' +
+      : 'apps/web/public/results.json • ' +
           registry.sha.slice(0, 10) +
           ' • Intervals and reserve sensitivity in /evidence',
   )
@@ -483,7 +506,8 @@ async function deck(browser, short, model) {
   await ppt.writeFile({ fileName: dir + name + '.pptx' })
   await print(browser, name, html)
 }
-export async function pitch(model) {
+export async function pitch(model, output = 'submission') {
+  dir = output + '/'
   mkdirSync('.cache/pages', { recursive: true })
   const browser = await chromium.launch()
   try {
@@ -591,7 +615,10 @@ export async function pitch(model) {
     await browser.close()
   }
 }
-if (process.argv[1]?.endsWith('pitch.mjs'))
+if (process.argv[1]?.endsWith('pitch.mjs')) {
+  const entry = JSON.parse(read('data/manifests/model-result.json'))
   await pitch(
-    'Training is pending. CPU and browser tests used development weights.',
+    entry.summaryText ||
+      'Development preview only. No evaluated model is active.',
   )
+}

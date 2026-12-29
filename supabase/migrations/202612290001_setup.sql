@@ -61,17 +61,20 @@ create or replace function public.submit_event(a jsonb,media text default null) 
 declare w uuid:=(a->>'workspace')::uuid;t uuid:=(a->>'target')::uuid;op uuid:=(a->>'id')::uuid;
 who uuid:=auth.uid();r text:=public.gali_role(w);k text:=a->>'kind';b jsonb:=a->'body';s text:=b->>'status';prev public.records;result jsonb;
 begin
- if r is null or length(a::text)>300000 or coalesce(length(trim(a->>'reason')),0)=0 or a->>'actor' is distinct from who::text or a->>'v' is distinct from '1' then raise exception 'denied';end if;
+ if r is null or jsonb_typeof(a->'body') is distinct from 'object' or jsonb_typeof(a->'expected') is distinct from 'number' or jsonb_typeof(a->'v') is distinct from 'number' or length(a::text)>300000 or coalesce(length(trim(a->>'reason')),0)=0 or a->>'actor' is distinct from who::text or a->>'v' is distinct from '1' then raise exception 'denied';end if;
  perform pg_advisory_xact_lock(hashtextextended(w::text,0));
  select payload into result from public.activities where space=w and id=op and actor=who;
- if found then return result; end if;
+ if found then
+   if result->>'target' is distinct from t::text or result->>'kind' is distinct from k then raise exception 'invalid operation reuse';end if;
+   return result;
+ end if;
  select * into prev from public.records where space=w and id=t for update;
  if coalesce(prev.rev,0) is distinct from (a->>'expected')::int then raise exception 'revision conflict';end if;
  if prev.rev is not null and not public.can_read(w,t) then raise exception 'denied';end if;
  if media is not null and not exists(select 1 from gali.uploads u join storage.objects o on o.name=u.path where u.actor=who and u.space=w and u.target=t and u.op=(a->>'id')::uuid and u.path=media and o.bucket_id='evidence') then raise exception 'missing upload';end if;
  if k='report' and prev.rev is null and b#>>'{issue,id}'=t::text and b#>>'{issue,workspace}'=w::text and b#>>'{issue,status}'='submitted' and b#>>'{issue,actor}'=who::text then
  s:='submitted';b:=jsonb_build_object('issue',(b->'issue')||jsonb_build_object('duplicate',null,'source','user','reports',1));
- elsif k='inspection' and r<>'resident' and coalesce(prev.state,'')<>'reviewed_resolved' and b#>>'{result,issue}'=t::text and b#>>'{result,workspace}'=w::text and b#>>'{result,actor}'=who::text and b#>>'{result,finding}' in ('observed_defect','not_assessed','inadequate_view','unsupported_category','no_target_defect_observed') then
+ elsif k='inspection' and r<>'resident' and coalesce(prev.state,'') not in ('reviewed_resolved','plan') and (b#>>'{result,observed}')::timestamptz<=now()+interval '5 minutes' and b#>>'{result,issue}'=t::text and b#>>'{result,workspace}'=w::text and b#>>'{result,actor}'=who::text and b#>>'{result,finding}' in ('observed_defect','not_assessed','inadequate_view','unsupported_category','no_target_defect_observed') then
  s:='observed';b:=jsonb_build_object('result',b->'result','status',s,'suggestions',b->'suggestions');
  elsif k='plan' and r in ('owner','reviewer') and (b#>>'{plan,cost,total}')::numeric <= (b#>>'{plan,config,budget}')::numeric and (prev.rev is null or prev.state='plan') then s:='plan';b:=jsonb_build_object('plan',b->'plan');
  elsif k='claim' and prev.state='action_requested' then s:='repair_claimed';b:=jsonb_build_object('status',s);
@@ -103,7 +106,7 @@ create or replace function public.publish_model(c uuid,d text,proof jsonb) retur
 declare w uuid;
 begin
  select space into w from public.channels where id=c for update;
- if public.gali_role(w) is distinct from 'owner' or d!~'^[a-f0-9]{64}$' or proof->>'bundle' is distinct from d or proof->>'status' is distinct from 'trained_evaluated' or proof->>'passed' is distinct from 'true' or proof->>'runtime' is distinct from '1.23.2/v1' or not exists(select 1 from storage.objects where bucket_id='models' and name=c::text||'/'||d||'.zip') then raise exception 'denied';end if;
+ if public.gali_role(w) is distinct from 'owner' or d is null or jsonb_typeof(proof->'passed') is distinct from 'boolean' or length(proof::text)>12000 or d!~'^[a-f0-9]{64}$' or proof->>'bundle' is distinct from d or proof->>'status' is distinct from 'trained_evaluated' or proof->>'passed' is distinct from 'true' or proof->>'runtime' is distinct from '1.23.2/v1' or not exists(select 1 from storage.objects where bucket_id='models' and name=c::text||'/'||d||'.zip') then raise exception 'denied';end if;
  insert into gali.artifacts values(c,d,proof) on conflict do nothing;
  update public.channels set previous=active,active=d where id=c and active is distinct from d;
 end $$;

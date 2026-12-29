@@ -23,3 +23,16 @@ gali-output/
 *.tmp
 
 !apps/web/public/models/*.zip
+
+# Local training data, personal evidence and release staging
+rdd-cache/
+private_check_*
+*.ckpt
+*.safetensors
+*.jpeg
+*.jpg
+*.heic
+*.webp
+*.pem
+*.key
+*.p12

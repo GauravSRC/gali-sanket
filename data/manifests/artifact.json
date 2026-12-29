@@ -17,5 +17,10 @@
     "fixture_only"
   ],
   "sourceTerms": "docs/DATA_CARD.md",
-  "receipt": "data/manifests/runtime-validation.json"
+  "receipt": "data/manifests/runtime-validation.json",
+  "approved": {
+    "bundle": "e8981921be74b3f15adb6b3b5d14b63fd536f90559e6fd612b6b04d6910263d4",
+    "model": "83135229fd7bde76a3105b799f3a374311d4d22ff0715cc96255dc927422ac5f",
+    "trainingSource": "9fdd8264eb70f908b5abc0618124d6712469953a"
+  }
 }

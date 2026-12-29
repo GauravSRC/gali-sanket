@@ -71,7 +71,7 @@ def run():
     f=package(net,out,metrics,cal,summary,source,full,ref[:12]+"-"+args.mode,samples)
     stage(8,"Python ORT passed · browser not_run")
     stage(9,dict(path=str(f),bytes=f.stat().st_size,sha256=sha(f)))
-    stage(10,"With owner sign-in use /model-center → validate → activate" if full else "Preview only. Cannot activate untrained weights.")
+    stage(10,"Download the top-level ZIP for static release or validate in the owner workspace" if full else "Preview only. Cannot activate untrained weights.")
 if __name__=="__main__":
     try:run()
     except Exception as e:

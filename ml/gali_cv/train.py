@@ -21,7 +21,9 @@ def train(rows,out,identity,limit,resume=None,epochs=24,batch=8):
             raise RuntimeError("Incompatible checkpoint. Use a new output run directory without --resume.")
     net=model(pretrained=not state).cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.00035,weight_decay=.0001)
-    scaler=torch.cuda.amp.GradScaler(enabled=dtype==torch.float16)
+    enabled=dtype==torch.float16
+    scaler=(torch.amp.GradScaler("cuda", enabled=enabled) if hasattr(torch.amp, "GradScaler")
+            else torch.cuda.amp.GradScaler(enabled=enabled))
     if state:
         net.load_state_dict(state["net"]);opt.load_state_dict(state["opt"]);scaler.load_state_dict(state["scaler"])
         random.setstate(state["python"]);torch.set_rng_state(state["rng"]);torch.cuda.set_rng_state_all(state["cuda"]);np.random.set_state(state["numpy"])

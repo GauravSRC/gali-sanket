@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { routing, type PlanStop, type VisitPlan } from '@gali/planner'
+import { covers } from '@gali/domain'
 import { grid, graph, key, zones } from '../../data/demo/grid'
 import { useApp, label, fmt, download } from './state'
 const MapView = lazy(() => import('./Map'))
@@ -396,7 +397,9 @@ export function Plan({ full = false }: { full?: boolean }) {
                 key={x.id}
                 className={node === x.node ? 'highlight' : ''}
                 draggable={full && k >= 0}
+                data-dragging={drag === k && k >= 0}
                 onDragStart={() => lift(k)}
+                onDragEnd={() => lift(-1)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => {
                   move(drag, k)
@@ -574,7 +577,7 @@ export function Coverage() {
                   <b>
                     {ages[g.node] === null ? 'Unknown' : ages[g.node] + ' d'}
                   </b>{' '}
-                  {p?.stops.some((s) => s.node === g.node) ? '· planned' : ''}
+                  {p?.stops.some((s) => s.node === g.node) ? '· proposed' : ''}
                 </p>
               ))}
             </section>
@@ -602,11 +605,11 @@ export function Coverage() {
                   {results.some(
                     (o) =>
                       o.issue === s.id &&
-                      o.created > e.created &&
-                      ['no_target_defect_observed', 'observed_defect'].includes(
-                        o.finding,
-                      ) &&
-                      o.scope,
+                      o.segment === grid[s.node]?.id &&
+                      Date.parse(o.created) > Date.parse(e.created) &&
+                      Date.parse(o.observed) >=
+                        Math.floor(Date.parse(e.created) / 60000) * 60000 &&
+                      covers(o),
                   )
                     ? 'completed'
                     : 'pending'}

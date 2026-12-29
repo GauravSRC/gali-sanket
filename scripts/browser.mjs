@@ -2,12 +2,14 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-export async function browse(action, options = {}) {
+export async function browse(action, options = {}, outDir) {
   const server = await preview({
+    ...(outDir ? { build: { outDir: resolve(outDir) } } : {}),
     preview: { host: '127.0.0.1', port: 4328, strictPort: true },
   })
-  const browser = await chromium.launch()
+  let browser
   try {
+    browser = await chromium.launch()
     const context = await browser.newContext({
       baseURL: 'http://127.0.0.1:4328',
       viewport: { width: 1440, height: 960 },
@@ -22,7 +24,7 @@ export async function browse(action, options = {}) {
       await context.close()
     }
   } finally {
-    await browser.close()
+    await browser?.close()
     await server.close()
   }
 }
@@ -61,7 +63,10 @@ if (process.argv[1]?.endsWith('browser.mjs')) {
         path: '.cache/' + (path.split('/')[0] || 'home') + '.png',
       })
     }
-    const r = await canary('.cache/dev/gali-model-bundle.zip', page)
+    const r = await canary(
+      process.argv[2] || '.cache/dev/gali-model-bundle.zip',
+      page,
+    )
     console.log(r.receipt)
   })
 }

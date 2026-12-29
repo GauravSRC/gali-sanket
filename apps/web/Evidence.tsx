@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ActiveEvidence } from './Center'
-import { fmt } from './state'
+
 type Row = {
   policy: string
   family: string
@@ -20,7 +20,17 @@ export default function Evidence() {
       .catch(() => msg('Simulation registry unavailable'))
   }, [])
   const view = rows.filter((r) => r.family === family && r.budget === budget)
-  const max = Math.max(...view.map((r) => r.metrics[metric][2]), 0.001)
+  const fraction = [
+    'coverage',
+    'minimumZone',
+    'utilization',
+    'infeasible',
+  ].includes(metric)
+  const format = (n: number) =>
+    fraction ? (100 * n).toFixed(1) + '%' : n.toFixed(2)
+  const max = fraction
+    ? 1
+    : Math.max(...view.map((r) => r.metrics[metric][2]), 0.001)
   return (
     <>
       <div className="eyebrow">Measured in simulation</div>
@@ -65,11 +75,28 @@ export default function Evidence() {
             </select>
           </label>
         </div>
-        <p role="status">{error}</p>
+        <p role="status">
+          {error || (!rows.length ? 'Loading simulation…' : '')}
+        </p>
+        <p>
+          <strong>
+            {metric === 'coverage'
+              ? 'Recent checkpoints / 24, including prior observations'
+              : metric === 'discoveries'
+                ? 'Findings per allotted shift'
+                : metric}
+          </strong>{' '}
+          · Mean [95% interval]
+        </p>
         {view.map((x) => {
           const [v, l, h] = x.metrics[metric]
           return (
-            <div className="barrow" key={x.policy}>
+            <div
+              className={
+                'barrow' + (x.policy === 'GaliSanket' ? ' selected-policy' : '')
+              }
+              key={x.policy}
+            >
               <b>{x.policy}</b>
               <div className="bar">
                 <i style={{ width: (100 * v) / max + '%' }} />
@@ -77,7 +104,7 @@ export default function Evidence() {
               <span>
                 {v == null
                   ? 'undefined'
-                  : fmt(v) + ' [' + fmt(l) + ', ' + fmt(h) + ']'}
+                  : format(v) + ' [' + format(l) + ', ' + format(h) + ']'}
               </span>
             </div>
           )

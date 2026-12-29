@@ -3,7 +3,7 @@
 
 **Primary track** — Spatial Web & Smart Civic Infrastructure
 
-**Alternate organizer wording** — Open Innovation & Public Infrastructure. Secondary capability is AI for Bharat through Hindi/Hinglish intake. Select by live name, never by track number alone.
+**Alternate organizer wording** — Open Innovation & Civic Tech. Secondary capability is AI for Bharat through Hindi/Hinglish intake. Select by live name, never by track number alone.
 
 **Short description**
 
@@ -33,7 +33,7 @@ The running local-first prototype includes both queues, route comparisons, multi
 
 **Demo** — https://gali-sanket.vercel.app/demo
 
-**Video URL** — USER_TO_ADD
+**Video URL** — Paste the actual public link after upload.
 
 **YouTube title**
 
@@ -41,10 +41,18 @@ GaliSanket | Which street needs a visit next? | Hack Uttar Pradesh 2026
 
 **YouTube description**
 
-Team outlier · Gaurav Singh · IIT (BHU), Varanasi. A silent, captioned walkthrough of shift planning, equal-budget comparisons, an offline inspection and a human review. All map incidents are illustrative. Planner measurements are simulated. The conflict example is a rehearsal. Independent prototype with no government affiliation. Try https://gali-sanket.vercel.app/demo and see https://github.com/GauravSRC/gali-sanket for the code and evidence.
+Team outlier · Gaurav Singh · IIT (BHU), Varanasi. A silent, captioned walkthrough of shift planning, equal-budget comparisons, an offline inspection and a human review. The evidence screen shows internal RDD2022 India measurements. All map incidents are illustrative. Planner measurements are simulated. The conflict example is a rehearsal. Independent prototype with no government affiliation. Try https://gali-sanket.vercel.app/demo and see https://github.com/GauravSRC/gali-sanket for the code and evidence.
+
+**Evaluation evidence**
+
+Across 8,100 simulated runs, the 20% policy averaged 47.3% recent coverage and 1.80 findings per shift. Complaint first averaged 44.9% and 2.07 at matched budgets. The gain in coverage came with fewer immediate discoveries.
+
+**Limitations**
+
+One crew on a schematic graph. Public data and simulated incidents do not establish field impact. Cracks and potholes can be missed. The model cannot certify a repair or road safety. Connected services need separate account testing.
 
 **Detector status**
 
 <!-- model-status -->
-Full training is pending. Browser and CPU checks used development weights.
+The completed training run has a separate browser release gate.
 <!-- /model-status -->

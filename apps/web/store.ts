@@ -106,7 +106,15 @@ export class Store extends Dexie {
       await this.queue.update(op.id, { state: 'sending' })
       try {
         const ack = event.parse(await send(op, await this.media(op.id)))
-        if (ack.id !== op.id || ack.workspace !== this.space || !ack.server)
+        if (
+          ack.id !== op.id ||
+          ack.workspace !== this.space ||
+          ack.actor !== this.actor ||
+          ack.target !== op.event.target ||
+          ack.kind !== op.event.kind ||
+          ack.revision !== op.event.expected + 1 ||
+          !ack.server
+        )
           throw Error('Missing server receipt')
         await this.transaction('rw', this.log, this.queue, async () => {
           await this.log.put(ack)

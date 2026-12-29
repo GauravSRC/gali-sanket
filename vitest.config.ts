@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     include: ['**/*.test.ts'],
-    exclude: ['**/node_modules/**', '**/.venv/**'],
+    exclude: ['**/node_modules/**', '**/.venv/**', '**/.cache/**'],
     testTimeout: 30000,
   },
 })

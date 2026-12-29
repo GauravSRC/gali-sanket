@@ -15,6 +15,7 @@ export default function Photo({
 }: {
   change: (asset?: EvidenceAsset) => void
 }) {
+  const generation = useRef(0)
   const ref = useRef<HTMLCanvasElement>(null),
     [original, set] = useState<File>(),
     [quality, describe] = useState(''),
@@ -24,12 +25,15 @@ export default function Photo({
     [override, reason] = useState('')
   const { local, notify } = useApp()
   function reset() {
+    generation.current++
     change()
     done(false)
   }
   async function open(file: File) {
     reset()
     set(undefined)
+    reason('')
+    const request = generation.current
     if (
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
       file.size > 10000000
@@ -38,14 +42,18 @@ export default function Photo({
     const img = await createImageBitmap(file, {
       imageOrientation: 'from-image',
     })
+    if (!ref.current || generation.current !== request) {
+      img.close()
+      return
+    }
     if (img.width * img.height > 32000000) {
       img.close()
       throw Error('Image exceeds 32 megapixels')
     }
     const canvas = ref.current!,
       scale = Math.min(1, 1280 / Math.max(img.width, img.height))
-    canvas.width = img.width * scale
-    canvas.height = img.height * scale
+    canvas.width = Math.max(1, Math.round(img.width * scale))
+    canvas.height = Math.max(1, Math.round(img.height * scale))
     const c = canvas.getContext('2d')!
     c.drawImage(img, 0, 0, canvas.width, canvas.height)
     const v = c.getImageData(0, 0, canvas.width, canvas.height).data
@@ -164,15 +172,18 @@ export default function Photo({
           <button
             type="button"
             disabled={!!quality && !override.trim()}
-            onClick={() =>
+            onClick={() => {
+              const request = ++generation.current
               ref.current!.toBlob(
                 async (blob) => {
                   if (blob) {
+                    const digest = await hash(blob)
+                    if (!ref.current || request !== generation.current) return
                     change({
                       id: '',
                       original,
                       derivative: blob,
-                      hash: await hash(blob),
+                      hash: digest,
                       qualityOverride: override,
                     })
                     done(true)
@@ -181,7 +192,7 @@ export default function Photo({
                 'image/jpeg',
                 0.87,
               )
-            }
+            }}
           >
             {saved ? '✓ Edited copy ready' : 'Confirm redactions & attach'}
           </button>

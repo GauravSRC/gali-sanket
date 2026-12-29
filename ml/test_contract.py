@@ -24,3 +24,27 @@ def test_groups(tmp_path):
 def test_empty():
     torch.set_num_threads(2)
     assert negative()>0
+
+def test_detection_order_and_rare_class():
+    from gali_cv.metrics import match, fit, evaluate
+    row=dict(group=1,truth=np.array([1]),pred=np.array([1,1]),raw=np.zeros(5),
+             score=np.array([.1,.8]),ious=np.array([[.9],[.9]]))
+    assert match([row],1)==(1,[(.8,1,1),(.1,0,1)])
+    config=fit([row],[row])
+    assert config["classes"]["D00"]["threshold"]==.8
+    assert config["classes"]["D10"]["weights"] is None
+    assert evaluate([row],config)["classes"]["D00"]["AP50"]==1
+
+def test_threshold_includes_ties():
+    from gali_cv.metrics import fit
+    row=dict(group=1,truth=np.array([1,1]),pred=np.ones(5),raw=np.zeros(5),
+             score=np.array([.9,.8,.8,.8,.8]),ious=np.array([[1,0],[0,1],[0,0],[0,0],[0,0]]))
+    assert fit([row],[])["classes"]["D00"]["threshold"]==.9
+
+def test_ambiguous_annotations(tmp_path):
+    import pytest
+    for part in ("a","b"):
+        d=tmp_path/"train"/part
+        d.mkdir(parents=True)
+        (d/"same.xml").write_text("<annotation/>")
+    with pytest.raises(ValueError,match="Ambiguous"):audit(tmp_path,tmp_path/"out")

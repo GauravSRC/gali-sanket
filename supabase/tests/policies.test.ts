@@ -47,6 +47,9 @@ test('real PostgreSQL roles in PGlite with simulated Supabase auth and storage t
     db.query(`select submit_event('${JSON.stringify(x)}',${path})`)
   await submit(report, "'" + space + '/' + t + '/' + id + ".jpg'")
   await submit(report)
+  await expect(submit({ ...report, target: uid() })).rejects.toThrow(
+    /operation reuse/,
+  )
   expect(Number(await val('select count(*) from activities'))).toBe(1)
   await expect(submit({ ...report, id: uid() })).rejects.toThrow(/conflict/)
   await db.exec(
@@ -100,6 +103,7 @@ test('real PostgreSQL roles in PGlite with simulated Supabase auth and storage t
   await expect(
     db.exec(publish.replace('trained_evaluated', 'smoke_untrained')),
   ).rejects.toThrow()
+  await expect(db.exec(publish.replace(':true', ':"true"'))).rejects.toThrow()
   await db.exec(publish)
   await db.exec('reset role; set role anon')
   expect(await val("select published('" + channel + "')")).toBe(digest)

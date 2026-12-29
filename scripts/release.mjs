@@ -9,7 +9,11 @@ import {
   copyFileSync,
   renameSync,
   readdirSync,
+  mkdtempSync,
+  statSync,
+  unlinkSync,
 } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { build, loadEnv } from 'vite'
@@ -29,9 +33,40 @@ const load = (f) => JSON.parse(read(f, 'utf8'))
 const env = loadEnv('production', process.cwd(), 'VITE_')
 const dir = 'apps/web/public/models',
   channel = env.VITE_PUBLIC_MODEL_CHANNEL
+const dry = args.includes('--dry-run')
+if (
+  args.some(
+    (x) =>
+      x.startsWith('--') &&
+      ![
+        '--import-only',
+        '--development',
+        '--commit',
+        '--push',
+        '--hosted',
+        '--dry-run',
+      ].includes(x),
+  )
+)
+  throw Error('Unknown release option')
+if ((dry || only) && (commit || push))
+  throw Error('Only full releases can commit')
+if (!dev && !dry && git('status', '--porcelain'))
+  throw Error(
+    'A clean tree is required. Use --dry-run to validate a candidate during development.',
+  )
 const paths = []
 mkdirSync('.cache', { recursive: true })
-mkdirSync('submission', { recursive: true })
+const stage = mkdtempSync('.cache/release-').replaceAll('\\', '/')
+const dist = stage + '/dist'
+const target = (name) => stage + '/' + name
+function stageFile(name, content) {
+  mkdirSync(dirname(target(name)), { recursive: true })
+  if (typeof content === 'string' || Buffer.isBuffer(content))
+    write(target(name), content)
+  else json(target(name), content)
+  paths.push(name)
+}
 if (
   dev &&
   (hosted || commit || push || only || existsSync(dir + '/current.json'))
@@ -89,7 +124,7 @@ if (hosted) {
     throw Error('Public-safe ZIP missing or over limit')
   const b = Buffer.from(await blob.arrayBuffer())
   if (digest(b) !== d) throw Error('Channel digest mismatch')
-  zip = '.cache/hosted.zip'
+  zip = target('hosted.zip')
   write(zip, b)
 } else {
   if (!zip || !existsSync(zip))
@@ -98,101 +133,213 @@ if (hosted) {
   process.env.VITE_PUBLIC_MODEL_CHANNEL = 'gali-demo'
 }
 if (!dev && !hosted && channel && channel !== 'gali-demo')
-  console.warn(
-    'Static release. Remove the hosted channel from the production build before deploying this variant.',
+  throw Error('Disable the hosted model channel for a static release')
+if (statSync(zip).size > 32000000) throw Error('Bundle exceeds 32 MB')
+const input = read(zip),
+  bundle = digest(input)
+const approved = load('data/manifests/artifact.json').approved
+if (!dev && bundle !== approved.bundle)
+  throw Error(
+    'Unapproved ZIP digest. Review the artifact and update the approval record first.',
   )
-const buildLocal = () => build({ logLevel: 'error' })
-await buildLocal()
-const checked = await browse((p) => canary(zip, p))
-const { receipt, metrics, manifest } = checked
+const snapshot = target('input.zip')
+write(snapshot, input)
+await build({ logLevel: 'error', build: { outDir: resolve(dist) } })
+const { receipt, metrics, manifest, cal } = await browse(
+  (p) => canary(snapshot, p),
+  {},
+  dist,
+)
 const trained = receipt.status === 'trained_evaluated'
 if (
   !receipt.passed ||
   !receipt.post.comparable ||
-  receipt.post.matches < 0.9 * receipt.post.native ||
-  receipt.bundle !== digest(read(zip)) ||
+  receipt.post.matches <
+    0.9 * Math.max(receipt.post.native, receipt.post.browser) ||
+  receipt.bundle !== bundle ||
   trained === dev ||
   receipt.runtime !== '1.23.2/v1'
 )
   throw Error(
-    'Invalid status or parity. Untrained weights are restricted to --development.',
+    'Invalid status or numerical parity. Smoke ZIPs cannot be released.',
   )
+if (
+  trained &&
+  (receipt.hash !== approved.model ||
+    manifest.sha !== approved.trainingSource ||
+    manifest.split !== load('data/manifests/rdd-splits.json').hash)
+)
+  throw Error('Model, training revision or split mismatch')
+const pointer = dir + '/current.json'
 if (!dev && !hosted) {
-  mkdirSync(dir, { recursive: true })
-  const file = dir + '/' + receipt.bundle + '.zip'
-  copyFileSync(zip, file + '.tmp')
-  if (digest(read(file + '.tmp')) !== receipt.bundle)
-    throw Error('Import checksum mismatch')
-  renameSync(file + '.tmp', file)
-  json(dir + '/current.json.tmp', {
-    active: receipt.bundle,
-    runtime: receipt.runtime,
-  })
-  renameSync(dir + '/current.json.tmp', dir + '/current.json')
-  paths.push(file, dir + '/current.json')
-  await buildLocal()
-} else if (dev) {
-  mkdirSync('.cache/development', { recursive: true })
-  copyFileSync(zip, '.cache/development/' + receipt.bundle + '.zip')
+  const filename = bundle + '.zip'
+  stageFile(dir + '/' + filename, input)
+  stageFile(pointer, { active: bundle, runtime: receipt.runtime })
+  mkdirSync(dist + '/models', { recursive: true })
+  copyFileSync(target(dir + '/' + filename), dist + '/models/' + filename)
+  copyFileSync(target(pointer), dist + '/models/current.json')
 }
-const status = trained
-  ? 'Internal RDD2022 holdout · ' +
-    metrics.summary.images +
-    ' images · mAP ' +
-    metrics.summary.mAP.toFixed(3) +
-    ' · AP50 ' +
-    metrics.summary.AP50.toFixed(3) +
+if (dev) {
+  stageFile('data/manifests/runtime-validation.json', receipt)
+  console.log('Isolated smoke validation', receipt, stage)
+}
+const pct = (x) => (x * 100).toFixed(2) + '%'
+const summary = metrics.summary
+const best = trained
+  ? metrics.history.reduce((a, b) => (b.val_ap50 > a.val_ap50 ? b : a))
+  : null
+const short = trained
+  ? 'India holdout · ' +
+    summary.images +
+    ' images · AP50 ' +
+    pct(summary.AP50) +
+    ' · mAP@50:95 ' +
+    pct(summary.mAP) +
+    '. D10 AP50 ' +
+    pct(metrics.classes.D10.AP50) +
     '.'
-  : 'Full training is pending. Browser and CPU checks used development weights.'
+  : 'Development preview only. No evaluated model active.'
+const report = trained
+  ? [
+      '**' + short + '**',
+      'The grouped RDD2022 test contains ' +
+        summary.groups +
+        ' groups. At the class cutoffs, ' +
+        summary.false_alarm_images +
+        ' of ' +
+        summary.negatives +
+        ' negative images triggered a false alarm. A human must check every suggestion.',
+      'Training source `' +
+        manifest.sha +
+        '` · best validation epoch ' +
+        best.epoch +
+        ' of ' +
+        metrics.history.length +
+        ' completed. Browser parity matched ' +
+        receipt.post.matches +
+        '/' +
+        receipt.post.native +
+        ' native boxes. This checks implementation consistency only.',
+    ].join('\n\n')
+  : short
 const registry = {
-  status: trained ? 'measured on public held-out images' : 'smoke_untrained',
+  status: receipt.status,
   source: manifest.sha,
   hash: receipt.hash,
+  bundle,
+  split: manifest.split,
   timestamp: receipt.at,
-  metrics: trained ? metrics.summary : null,
-  denominator: metrics.summary?.images ?? 0,
-  unit: 'image count and AP fractions',
-  definition: 'Internal grouped RDD2022 holdout, AP@[.50:.95] and AP50',
+  summaryText: short,
+  metrics: trained ? summary : null,
+  classes: metrics.classes,
+  history: metrics.history,
+  bestEpoch: best?.epoch,
+  calibration: cal,
+  denominator: summary?.images ?? 0,
+  unit: 'images, groups and AP fractions',
+  definition: 'Internal grouped RDD2022 India holdout, AP@[.50:.95] and AP50',
 }
-json('data/manifests/runtime-validation.json', receipt)
-json('data/manifests/model-result.json', registry)
-paths.push(
-  'data/manifests/runtime-validation.json',
-  'data/manifests/model-result.json',
-)
-const fileList = [
+const patch = (file, body) => {
+  const pattern = /<!-- model-status -->[\s\S]*?<!-- \/model-status -->/
+  const original = read(file, 'utf8')
+  if (!pattern.test(original)) throw Error('Missing model marker in ' + file)
+  stageFile(
+    file,
+    original.replace(
+      pattern,
+      '<!-- model-status -->\n' + body + '\n<!-- /model-status -->',
+    ),
+  )
+}
+if (!dev) stageFile('data/manifests/runtime-validation.json', receipt)
+stageFile('data/manifests/model-result.json', registry)
+for (const name of [
   'README.md',
   'docs/MODEL_CARD.md',
+  'docs/VERIFICATION.md',
   'submission/SUBMISSION_FIELDS.md',
-]
-for (const file of fileList) {
-  const marker = '<!-- model-status -->',
-    block = marker + '\n' + status + '\n<!-- /model-status -->'
-  const original = read(file, 'utf8')
-  write(
-    file,
-    original.includes(marker)
-      ? original.replace(
-          /<!-- model-status -->[\s\S]*?<!-- \/model-status -->/,
-          block,
-        )
-      : original + '\n' + block + '\n',
-  )
-  paths.push(file)
+]) {
+  let detail = report
+  if (name === 'docs/MODEL_CARD.md' && trained) {
+    detail +=
+      '\n\n| Label | Test boxes | Selected predictions | AP50 | Raw cutoff | Presence fit |\n|---|---:|---:|---:|---:|---|\n'
+    for (const label of manifest.classes.slice(1)) {
+      const m = metrics.classes[label],
+        c = cal.classes[label]
+      detail +=
+        '| ' +
+        [
+          label,
+          m.truth,
+          m.predictions,
+          pct(m.AP50),
+          c.threshold.toFixed(4),
+          c.weights ? 'Yes' : 'No',
+        ].join(' | ') +
+        ' |\n'
+    }
+  }
+  if (name === 'docs/VERIFICATION.md' || name === 'docs/MODEL_CARD.md') {
+    detail +=
+      '\n\n' +
+      receipt.provider +
+      ' · startup ' +
+      receipt.init.toFixed(1) +
+      ' ms · first inference ' +
+      receipt.cold.toFixed(1) +
+      ' ms · ' +
+      receipt.runs +
+      ' warm inferences, median ' +
+      receipt.p50.toFixed(1) +
+      ' ms and p95 ' +
+      receipt.p95.toFixed(1) +
+      ' ms. Desktop Chromium canary only.\n\nZIP `' +
+      receipt.bundle +
+      '`\n\nONNX `' +
+      receipt.hash +
+      '`'
+  }
+  if (trained && name === 'submission/SUBMISSION_FIELDS.md')
+    detail =
+      short +
+      ' ' +
+      summary?.false_alarm_images +
+      ' of ' +
+      summary?.negatives +
+      ' negative images triggered false alarms. All findings require human review.'
+  if (name === 'README.md' && trained)
+    detail +=
+      '\n\n[Watch the silent captioned walkthrough](submission/GaliSanket.mp4) · [Browser evidence](https://gali-sanket.vercel.app/evidence)'
+  patch(name, detail)
 }
 const state = load('BUILD_STATUS.json')
-state.model = registry.status
+state.model = receipt.status
 state.trainingRequired = !trained
-if (trained)
-  state.unexecuted = state.unexecuted.filter(
-    (x) =>
-      x !== 'Kaggle GPU run' && !(hosted && x === 'trained model publication'),
-  )
+state.trainingSource = manifest.sha
+state.applicationSource = sha
 state.browserReceipt = 'data/manifests/runtime-validation.json'
-state.bundle = receipt.bundle
+state.bundle = bundle
+state.modelHash = receipt.hash
+state.channel = dev ? 'development' : hosted ? 'hosted' : 'static'
+if (trained) {
+  state.unexecuted = state.unexecuted.filter(
+    (x) => !['Kaggle GPU run', 'trained model publication'].includes(x),
+  )
+  state.tested = [
+    ...new Set([
+      ...state.tested,
+      'Kaggle T4 run from supplied notebook and ZIP',
+      'Trained browser WASM parity',
+    ]),
+  ]
+}
 if (!only) {
-  const seconds = await capture(trained)
-  await pitch(status)
+  const seconds = await capture(trained, stage, dist)
+  await pitch(short, target('submission'))
+  const screens = readdirSync(target('submission/screenshots')).filter((n) =>
+    /^\d{2}-[a-z-]+\.png$/.test(n),
+  )
+  if (trained && screens.length !== 13) throw Error('Incomplete screenshot set')
   const names = [
     'Abstract.pdf',
     'Abstract.html',
@@ -205,72 +352,109 @@ if (!only) {
     'demo.srt',
     'GaliSanket.mp4',
     'SUBMISSION_FIELDS.md',
-    ...readdirSync('submission/screenshots')
-      .filter((n) => /^0[1-9]-[a-z-]+\.png$/.test(n))
-      .map((n) => 'screenshots/' + n),
+    'RELEASE.md',
+    ...screens.map((n) => 'screenshots/' + n),
   ]
+  state.submission = { seconds, captions: true, trained, source: sha }
+  stageFile(
+    'submission/RELEASE.md',
+    '# Release report\n\n' +
+      report +
+      '\n\nApplication source `' +
+      sha +
+      '`. The packaging commit follows this revision. ' +
+      seconds.toFixed(2) +
+      '-second silent walkthrough with burned-in captions. Synthetic incidents only. See [manifest](release-manifest.json) for digests and the WASM receipt.\n\n' +
+      (dev
+        ? 'Isolated preview.'
+        : hosted
+          ? 'Hosted channel.'
+          : 'Static model packaged for Vercel. Deployment and video upload are separate actions.') +
+      '\n',
+  )
   const assets = names.map((name) => {
-    const bytes = read('submission/' + name)
+    const path = 'submission/' + name
+    const bytes = read(target(path))
+    if (!bytes.length) throw Error('Empty release asset ' + name)
+    paths.push(path)
     return { name, bytes: bytes.length, sha256: digest(bytes) }
   })
-  state.submission = { seconds, captions: true, trained, source: sha }
-  json('submission/release-manifest.json', {
+  paths.push('docs/DEMO_SCRIPT.md')
+  stageFile('submission/release-manifest.json', {
     source: sha,
+    trainingSource: manifest.sha,
+    bundle,
     model: receipt.hash,
     receipt,
     registry,
     simulation: load('apps/web/public/results.json').source,
     seconds,
     assets,
-    publication: dev
-      ? 'isolated development preview'
-      : hosted
-        ? 'hosted channel'
-        : 'static import awaiting deployment',
+    publication: state.channel,
+    verification: {
+      browserParity: receipt.passed,
+      boxMatches: receipt.post.matches,
+      trained,
+      captionedWalkthrough: true,
+    },
   })
-  write(
-    'submission/RELEASE.md',
-    '# Release report\n\n' +
-      status +
-      '\n\nSource ' +
-      sha +
-      ' · ' +
-      seconds.toFixed(2) +
-      ' second silent video. See release-manifest.json for checksums. ' +
-      (dev
-        ? 'Development preview only. No model activated.'
-        : hosted
-          ? 'Verified hosted bundle.'
-          : 'Static files ready. Deploy after review.') +
-      '\n',
-  )
-  paths.push(
-    'docs/DEMO_SCRIPT.md',
-    'submission/RELEASE.md',
-    'submission/release-manifest.json',
-    ...names.filter((n) => !n.endsWith('mp4')).map((n) => 'submission/' + n),
-  )
-}
-json('BUILD_STATUS.json', state)
-paths.push('BUILD_STATUS.json')
-if (commit) {
-  const files = [...new Set(paths)]
-  git('add', '--', ...files)
-  if (+git('rev-list', '--count', 'HEAD') >= 23)
-    throw Error('Commit cap reached')
-  if (git('diff', '--cached', '--name-only', '--', ...files))
-    git(
-      'commit',
-      '-m',
-      'Refresh verified model and release evidence',
-      '--',
-      ...files,
+} else state.submission = { needsRefresh: true }
+stageFile('BUILD_STATUS.json', state)
+if (trained && !only)
+  execFileSync(process.execPath, ['scripts/verify-release.mjs', stage], {
+    stdio: 'inherit',
+  })
+console.log('Validated', receipt, stage)
+if (!dry && !dev) {
+  if (git('status', '--porcelain') || git('rev-parse', 'HEAD') !== sha)
+    throw Error('Tree changed during rendering. Candidate retained at ' + stage)
+  const files = [...new Set(paths.filter((x) => x !== pointer))]
+  if (paths.includes(pointer)) files.push(pointer)
+  const previous = new Map()
+  try {
+    for (const name of files) {
+      const next = read(target(name))
+      previous.set(name, existsSync(name) ? read(name) : null)
+      mkdirSync(dirname(name), { recursive: true })
+      const tmp = name + '.release.tmp'
+      write(tmp, next, { flag: 'wx' })
+      if (digest(read(tmp)) !== digest(next))
+        throw Error('Write verification failed for ' + name)
+      renameSync(tmp, name)
+    }
+    if (!only)
+      for (const a of load('submission/release-manifest.json').assets) {
+        if (digest(read('submission/' + a.name)) !== a.sha256)
+          throw Error('Asset mismatch ' + a.name)
+      }
+  } catch (e) {
+    for (const [name, data] of [...previous].reverse())
+      if (data) write(name, data)
+      else if (existsSync(name)) unlinkSync(name)
+    throw e
+  }
+  if (commit) {
+    if (
+      +git('rev-list', '--count', 'HEAD') >= 23 ||
+      git('branch', '--show-current') !== 'main'
     )
-  if (push) git('push', 'origin', 'main')
+      throw Error('History guard')
+    git('add', '--', ...files.filter((x) => x !== 'submission/GaliSanket.mp4'))
+    git('add', '-f', '--', 'submission/GaliSanket.mp4')
+    if (git('diff', '--cached', '--name-only'))
+      git(
+        'commit',
+        '-m',
+        'Publish validated Kaggle model and refreshed submission evidence',
+        '--',
+        ...files,
+      )
+    if (push) git('push', 'origin', 'main')
+  }
+  console.log(
+    short,
+    only
+      ? 'Import ready. Refresh submission before publishing.'
+      : 'See submission/RELEASE.md',
+  )
 }
-console.log(
-  status,
-  'Browser receipt:',
-  receipt.bundle,
-  only ? 'Import ready' : 'See submission/RELEASE.md',
-)

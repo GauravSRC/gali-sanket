@@ -14,6 +14,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run verify
+      - name: Verify release hashes when a static bundle is present
+        if: hashFiles('apps/web/public/models/current.json') != ''
+        run: npm run release:check
       - run: test $(git rev-list --count HEAD) -le 23
       - uses: actions/setup-python@v5
         with:
@@ -21,3 +24,8 @@ jobs:
       - run: pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r ml/local-lock.txt
       - run: python -m pytest -q ml && python ml/run.py --mode smoke
+      - name: Recheck the trained model in Python
+        if: hashFiles('apps/web/public/models/current.json') != ''
+        run: |
+          digest=$(node -p "require('./apps/web/public/models/current.json').active")
+          python ml/check_bundle.py "apps/web/public/models/$digest.zip"

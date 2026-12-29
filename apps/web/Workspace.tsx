@@ -20,6 +20,7 @@ export default function Workspace({
     const c = await cloud(),
       who = (await c.auth.getSession()).data.session?.user.id
     user(who)
+    if (!who) set([])
     if (who) {
       const { data, error } = await c
         .from('memberships')
@@ -166,7 +167,10 @@ export default function Workspace({
                   )
                 )
                   return
-                await (await cloud()).auth.signOut({ scope: 'local' })
+                const { error } = await (
+                  await cloud()
+                ).auth.signOut({ scope: 'local' })
+                if (error) throw error
                 if (!retain && identity) await db.delete()
                 change()
                 user(undefined)

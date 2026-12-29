@@ -40,3 +40,19 @@ test('idempotent, interrupted upload, tenant isolation, ack and stale write', as
     expect(await a.log.get(id)).toBeUndefined()
   }
 })
+
+test('a mismatched target cannot acknowledge a pending local report', async () => {
+  const db = new Store(uid(), uid())
+  const e: Activity = {
+    ...meta(db.space, db.actor),
+    target: uid(),
+    kind: 'report',
+    body: {},
+    expected: 0,
+    reason: 'Test',
+  }
+  await db.save(e)
+  await db.sync(async () => ({ ...e, target: uid(), server: e.created }))
+  expect((await db.queue.get(e.id))?.state).toBe('retryable')
+  expect(await db.log.count()).toBe(0)
+})

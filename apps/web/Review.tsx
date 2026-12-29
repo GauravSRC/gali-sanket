@@ -62,7 +62,13 @@ export default function Review({ id }: { id: string }) {
   const ok =
     !!o?.independent &&
     o.finding === 'no_target_defect_observed' &&
-    !!o.scope &&
+    !!o.scope.trim() &&
+    history.every(
+      (e) =>
+        e.revision <= recent!.revision ||
+        e.kind !== 'decision' ||
+        e.body.status === 'review_required',
+    ) &&
     history.every(
       (e) =>
         e.body.status !== 'repair_claimed' ||
