@@ -21,3 +21,5 @@ playwright-report/
 gali-output/
 *.log
 *.tmp
+
+!apps/web/public/models/*.zip

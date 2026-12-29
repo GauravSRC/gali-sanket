@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {category} from './index'
+import {category} from './index.js'
 export const draft=z.strictObject({category,description:z.string().min(1).max(800),landmark:z.string().max(100).nullable(),duration:z.string().max(80).nullable(),uncertain:z.boolean(),evidence:z.enum(['road view','clarify']),question:z.string().max(200).nullable()})
 export const request=z.strictObject({text:z.string().trim().min(1).max(800),id:z.string().uuid()})
 export function intake(description:string){

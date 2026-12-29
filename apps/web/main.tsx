@@ -69,5 +69,5 @@ function Shell({identity,change}:{identity?:Identity,change:(x?:Identity)=>void}
  <Route path="/records" element={<Records/>}/><Route path="/settings" element={<SettingsPage/>}/><Route path="/workspace" element={<Workspace identity={identity} change={change}/>}/><Route path="/evidence" element={<Evidence/>}/><Route path="/model-center" element={<Center/>}/><Route path="*" element={<Link to="/">Return home</Link>}/></Routes>:<p>Opening local records…</p>}</Suspense></main>
  {toast&&<div role="status" className="toast" onClick={()=>notify('')}>{toast}</div>}</div></ctx.Provider>
 }
-function App(){const [identity,change]=useState<Identity>();return <BrowserRouter><Shell key={identity?.id+(identity?.space??'')} identity={identity} change={change}/></BrowserRouter>}
+function App(){const [identity,change]=useState<Identity>();return <BrowserRouter><Shell key={identity?.id?identity.id+identity.space:'local'} identity={identity} change={change}/></BrowserRouter>}
 createRoot(document.getElementById('root')!).render(<App/>)
