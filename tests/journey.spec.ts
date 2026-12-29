@@ -177,4 +177,85 @@ test.describe('interrupted first visit', () => {
     ).toBeVisible()
     await expect(retry).toHaveCount(0)
   })
+  test('a truncated dependency recovers once and leaves an active form alone', async ({
+    page,
+  }) => {
+    let visits = 0
+    page.on('request', (r) => {
+      if (r.isNavigationRequest()) visits++
+    })
+    await page.route(
+      '**/assets/react-*.js',
+      (route) =>
+        route.fulfill({
+          contentType: 'application/javascript',
+          body: 'export const incomplete = ',
+        }),
+      { times: 1 },
+    )
+    await page.goto('/report?source=desk')
+    const note = page.locator('textarea')
+    await note.fill('Preserve this inspection')
+    await expect(page).toHaveURL(/\/report\?source=desk$/)
+    await page.waitForFunction(
+      () => !sessionStorage.getItem('gali:startup-retry'),
+    )
+    await expect(note).toHaveValue('Preserve this inspection')
+    expect(visits).toBe(2)
+  })
+  test('repeated download failure leaves a manual link without a reload loop', async ({
+    page,
+  }) => {
+    let attempts = 0
+    await page.route('**/assets/index-*.js', (route) => {
+      attempts++
+      return route.abort('connectionfailed')
+    })
+    await page.goto('/demo')
+    await expect.poll(() => attempts).toBe(2)
+    await page.waitForLoadState('domcontentloaded')
+    // Allow a second full retry interval to catch an unbounded reload loop.
+    await page.waitForTimeout(2500)
+    expect(attempts).toBe(2)
+    await expect(
+      page.getByRole('link', { name: 'reload this page' }),
+    ).toBeVisible()
+  })
+})
+
+test('offline setup retries registration and a failed install without losing text', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    const container = navigator.serviceWorker
+    const register = container.register.bind(container)
+    let attempts = 0
+    Object.defineProperty(container, 'register', {
+      value: async (...args: Parameters<typeof register>) => {
+        attempts++
+        if (attempts === 1) throw new Error('Registration connection lost')
+        if (attempts === 2) {
+          const worker = Object.assign(new EventTarget(), {
+            state: 'installing',
+          })
+          setTimeout(() => {
+            worker.state = 'redundant'
+            worker.dispatchEvent(new Event('statechange'))
+          }, 25)
+          return { installing: worker }
+        }
+        return register(...args)
+      },
+    })
+  })
+  await page.goto('/report')
+  await page.locator('textarea').fill('Keep local text while installing')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await expect(page.locator('textarea')).toHaveValue(
+    'Keep local text while installing',
+  )
+  await context.setOffline(true)
+  await page.goto('/demo')
+  await expect(page.getByText('Shift budget')).toBeVisible()
 })

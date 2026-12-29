@@ -39,6 +39,7 @@ import './style.css'
 import { type Identity, connect } from './cloud'
 import Field from './Field'
 import { comparePlans } from './compare'
+import { registerOffline } from './offline'
 import Workspace from './Workspace'
 import Evidence from './Evidence'
 import Center, { clearModelCache } from './Center'
@@ -210,23 +211,12 @@ function Shell({
   const { pathname } = useLocation()
   const t = (en: string, h: string) => (hi ? h : en)
   useEffect(() => {
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      let active = true
-      async function register() {
-        try {
-          await navigator.serviceWorker.register('/sw.js', { scope: '/' })
-        } catch {
-          if (active)
-            notify(
-              'Offline startup unavailable. Reconnect and reload before going offline.',
-            )
-        }
-      }
-      void register()
-      return () => {
-        active = false
-      }
-    }
+    if (import.meta.env.PROD && 'serviceWorker' in navigator)
+      return registerOffline(() =>
+        notify(
+          'Offline startup unavailable. Reconnect and reload before going offline.',
+        ),
+      )
   }, [])
   const sync = async () => {
     if (!identity) {

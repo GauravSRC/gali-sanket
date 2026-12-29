@@ -6,10 +6,50 @@
     <meta name="theme-color" content="#10373b" />
     <title>GaliSanket · Street inspection planner</title>
     <link rel="icon" href="/mark.svg" />
+    <script>
+      // This has to run independently of the module graph. A truncated dependency
+      // can prevent even the first line of main.tsx from executing.
+      document.addEventListener('DOMContentLoaded', () => {
+        const key = 'gali:startup-retry'
+        const startup = document.getElementById('startup')
+        const retry = () => {
+          if (!startup?.isConnected || !navigator.onLine) return
+          try {
+            if (sessionStorage.getItem(key)) return
+            sessionStorage.setItem(key, '1')
+          } catch {
+            // Without a persistent retry guard, leave the manual link available.
+            return
+          }
+          location.reload()
+        }
+        const timer = setTimeout(() => {
+          if (startup?.isConnected) {
+            if (navigator.onLine) retry()
+            else window.addEventListener('online', retry, { once: true })
+          } else {
+            try {
+              sessionStorage.removeItem(key)
+            } catch {
+              // Storage may be disabled.
+            }
+          }
+        }, 2000)
+        window.addEventListener(
+          'pagehide',
+          () => {
+            clearTimeout(timer)
+            window.removeEventListener('online', retry)
+          },
+          { once: true },
+        )
+      })
+    </script>
   </head>
   <body style="margin: 0">
     <div id="root">
       <div
+        id="startup"
         role="status"
         style="
           margin: 10vh auto;

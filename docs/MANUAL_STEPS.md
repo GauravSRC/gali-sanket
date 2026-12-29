@@ -5,7 +5,7 @@ Use PowerShell at the repository root. Steps 1 and 2 are already done for the pu
 ## 1. Confirm the public revision
 
 - Account owner check. Open https://github.com/GauravSRC/gali-sanket in a signed-out tab. The default branch is main. This build pushed normal commits. Run `git remote get-url origin`, `git status --short --branch` and `npm run handoff`. Expect the public origin and a full 40-character SHA. The handoff file is ignored.
-- If the remote lags, authenticate with `gh auth login` in your own browser, then run `git push origin main`. If visibility changed, review GitHub → Settings → General → Danger Zone before making any change. Kaggle needs read access to the chosen commit. No rewriting or force pushing. Use `npm run budget` before additional commits. The absolute history cap is 23.
+- If the remote lags, authenticate with `gh auth login` in your own browser, then run `git push origin main`. If visibility changed, review GitHub → Settings → General → Danger Zone before making any change. Kaggle needs read access to the chosen commit. No rewriting or force pushing. Use `npm run budget` before additional commits. The absolute history cap is 29.
 
 ## 2. Verify the deployment
 

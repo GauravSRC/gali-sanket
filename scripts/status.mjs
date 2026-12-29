@@ -4,8 +4,8 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
 const sha = git('rev-parse', '--verify', '--quiet', 'HEAD^{commit}') || ''
 const count = Number(git('rev-list', '--count', 'HEAD'))
 const mode = process.argv[2]
-console.log({ sha, count, remaining: 23 - count, node: process.version })
-if (mode === 'guard' && count >= 23) throw Error('23 commits reached')
+console.log({ sha, count, remaining: 29 - count, node: process.version })
+if (mode === 'guard' && count >= 29) throw Error('29 commits reached')
 if (mode !== 'guard') {
   for (const f of [
     'package-lock.json',

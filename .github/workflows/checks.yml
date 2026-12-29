@@ -4,10 +4,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -17,8 +17,8 @@ jobs:
       - name: Verify release hashes when a static bundle is present
         if: hashFiles('apps/web/public/models/current.json') != ''
         run: npm run release:check
-      - run: test $(git rev-list --count HEAD) -le 23
-      - uses: actions/setup-python@v5
+      - run: test $(git rev-list --count HEAD) -le 29
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cpu

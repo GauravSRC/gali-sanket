@@ -39,6 +39,7 @@ export default defineConfig({
         icons: [{ src: '/mark.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       workbox: {
+        inlineWorkboxRuntime: true,
         skipWaiting: true,
         clientsClaim: true,
         globPatterns: ['**/*.{css,html,js,svg,woff2}', 'results.json'],

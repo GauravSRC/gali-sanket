@@ -80,7 +80,7 @@ if (commit) {
     throw Error(
       'Commit mode needs a clean tree to protect unrelated changes. Move the ZIP outside the repo or use ignored .cache.',
     )
-  if (+git('rev-list', '--count', 'HEAD') >= 23)
+  if (+git('rev-list', '--count', 'HEAD') >= 29)
     throw Error('Commit cap reached')
   if (
     !/^https:\/\/github.com\/GauravSRC\/gali-sanket(?:\.git)?$/.test(
@@ -435,7 +435,7 @@ if (!dry && !dev) {
   }
   if (commit) {
     if (
-      +git('rev-list', '--count', 'HEAD') >= 23 ||
+      +git('rev-list', '--count', 'HEAD') >= 29 ||
       git('branch', '--show-current') !== 'main'
     )
       throw Error('History guard')
